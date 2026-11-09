@@ -27,10 +27,6 @@ h1{font-size:15px;font-weight:500;color:var(--sub);margin:0 0 4px}
 .row button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .row button.today:not([aria-pressed=true]){background:var(--soft)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.togo{list-style:none;margin:0;padding:0}
-.togo li{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-.togo li:last-child{border-bottom:0}
-.togo span{flex:0 0 52px;font-size:12px;font-weight:500;color:var(--sub)}
 #days{overflow:visible}
 #days button{white-space:pre-line;flex:1 1 0;min-width:0;padding:6px 0;line-height:1.3;font-size:13px}
 .note{font-size:12px;color:var(--sub);margin-top:18px}
@@ -50,7 +46,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 <p class="note">식당 사정에 따라 메뉴가 바뀔 수 있어요. 끼니 기준 시간: 조식 9:00, 중식 13:30, 석식 19:30까지.</p>
 </main>
 <script>
-const D=["월","화","수","목","금","토","일"];let DATES=[],M,TO,TL;
+const D=["월","화","수","목","금","토","일"];let DATES=[],M,TO,TL,TD;
 const W2={dates:["11/02","11/03","11/04","11/05","11/06","11/07","11/08"],
 M:{조식:[
 {A:["매운동태찌개","쌀밥","스크램블에그&케찹","모둠콩조림","참나물생채","깍두기"]},
@@ -83,7 +79,8 @@ TO:[
 ["인가샌드&흰우유","하프-플레인베이글","훈제옥살콤팩트&영양두유","오트온드프조&데트레에이지바"],
 ["베이컨에그샌드&딸기우유","데리야끼치킨콤팩트&바이오사과","프로틴그레인&우유&동이훈제란"],
 [],[]],
-TL:[["에그샐러드샌드&고칼슘두유"],["더블치즈불고기버거&펩시콜라"],["햄에그샌드&매일두유검은콩"],["치즈김밥&신라면"],["새우튀김샐러드&아일랜드*미니하늘보리"],[],[]]};
+TL:[["에그샐러드샌드&고칼슘두유"],["더블치즈불고기버거&펩시콜라"],["햄에그샌드&매일두유검은콩"],["치즈김밥&신라면"],["새우튀김샐러드&아일랜드*미니하늘보리"],[],[]],
+TD:[["소스쫑닭(갈릭마요)&밀박보리차"],["소스쫑닭(토마토살사)&갈배사이다제로"],["소스쫑닭(숯불갈비)&헛개차"],["소스쫑닭(스리라차마요)&에사비오리지날"],["소스쫑닭(토마토살사)&돼지감자차"],[],[]]};
 const W3={dates:["11/09","11/10","11/11","11/12","11/13","11/14","11/15"],
 M:{조식:[
 {A:["훈제오리숙주볶음","쌀밥","고추장찌개","우엉조림","고추실채","포기김치"]},
@@ -116,7 +113,8 @@ TO:[
 ["햄참치샌드&흰우유","하프-피넛버터베이글","불고기콤팩트&영양두유","더단백바나나&핫팟스틱"],
 ["빨간어묵김밥&아몬드데이","데리야끼치킨콤팩트&바이오포도","프로틴요거트포기&우유&자유시간"],
 [],[]],
-TL:[["프리미엄에그샌드&고칼슘두유"],["더블불고기버거&사이다캔"],["묵은치참치김밥&신라면"],["치킨엔포테이토샌드&매일두유"],["우삼겹마스타롤샌드&오리엔탈D*미니흑수수영차"],[],[]]};
+TL:[["프리미엄에그샌드&고칼슘두유"],["더블불고기버거&사이다캔"],["묵은치참치김밥&신라면"],["치킨엔포테이토샌드&매일두유"],["우삼겹마스타롤샌드&오리엔탈D*미니흑수수영차"],[],[]],
+TD:[["소스쫑닭(떡볶이맛)&파워에이드"],["소스쫑닭(중화칠리)&옥수수수영차"],["소스쫑닭(버터커리)&호박팥차"],["소스쫑닭(불맛크림)&토레타"],["소스쫑닭(숯불갈비)&아임보리"],[],[]]};
 const WEEKS=[W2,W3];
 const ENDS=[["조식",9*60],["중식",13.5*60],["석식",19.5*60]];
 const now=new Date();
@@ -124,7 +122,7 @@ const mins=now.getHours()*60+now.getMinutes();
 let inWeek,meal,day,T;
 let wk=0;
 const MD=String(now.getMonth()+1).padStart(2,"0")+"/"+String(now.getDate()).padStart(2,"0");
-function useWeek(i){wk=i;DATES=WEEKS[i].dates;M=WEEKS[i].M;TO=WEEKS[i].TO;TL=WEEKS[i].TL}
+function useWeek(i){wk=i;DATES=WEEKS[i].dates;M=WEEKS[i].M;TO=WEEKS[i].TO;TL=WEEKS[i].TL;TD=WEEKS[i].TD}
 function pickWeek(i){useWeek(i);const k=DATES.indexOf(MD);T=k;day=k>=0?k:0;render()}
 function setup(){
 const f=WEEKS.findIndex(w=>w.dates.includes(MD));
@@ -144,8 +142,8 @@ btns($("meals"),["조식","중식","석식"],meal,(i,t)=>{meal=t;render()});
 const c=M[meal][day];
 $("when").textContent=DATES[day]+"("+D[day]+") "+meal+(day===T?" · 오늘":"");
 const blk=(n,a)=>'<div class="corner"><b>'+n+'</b><p class="main-dish">'+a[0]+'</p><ul class="sides">'+a.slice(1).map(x=>"<li>"+x+"</li>").join("")+"</ul></div>";
-const TG=meal==="조식"?TO[day]:meal==="중식"?TL[day]:[];
-const tg=TG.length?'<div class="corner"><b>To Go 코너 · 택1</b><ol class="togo">'+TG.map((x,i)=>"<li><span>To Go "+(i+1)+"</span>"+x+"</li>").join("")+"</ol></div>":"";
+const TG=meal==="조식"?TO[day]:meal==="중식"?TL[day]:TD[day];
+const tg=TG.length?'<div class="corner"><b>To Go 코너 · 택1</b><ul class="sides">'+TG.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>":"";
 $("body").innerHTML=blk(meal==="중식"?"A코너":"오늘의 메뉴",c.A)+(c.B?blk("B코너",c.B):"")+tg}
 render();
 </script>
