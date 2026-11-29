@@ -1,117 +1,4828 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>식단표</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap">
-<style>
-:root{--bg:#eef1f4;--surface:#fff;--ink:#1b2430;--sub:#5d6b7a;--line:#d5dce3;--accent:#e8590c;--accent-ink:#fff;--soft:#fff1e8;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a21;--surface:#1e2630;--ink:#eef2f6;--sub:#9aa8b6;--line:#2f3a47;--accent:#ff8a4c;--accent-ink:#1b1206;--soft:#3a2518}}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.5}
-main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:15px;font-weight:500;color:var(--sub);margin:0 0 4px}
-.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:16px}
-.when{font-size:14px;color:var(--accent);font-weight:500;margin:0}
-.main-dish{font-size:24px;font-weight:800;line-height:1.3;margin:2px 0 10px;word-break:keep-all}
-.sides{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.sides li{background:var(--bg);border-radius:6px;padding:3px 10px;font-size:14px}
-.corner{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.corner:first-child{margin-top:8px;padding-top:0;border-top:0}
-.corner b{display:inline-block;font-size:13px;font-weight:500;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:1px 10px;margin-bottom:6px}
-.row{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-.row button{flex:1 0 auto;min-width:44px;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.row button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
-.row button.today:not([aria-pressed=true]){background:var(--soft)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#days{overflow:visible}
-#days button{white-space:pre-line;flex:1 1 0;min-width:0;padding:6px 0;line-height:1.3;font-size:13px}
-.note{font-size:12px;color:var(--sub);margin-top:18px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M&amp;B Mold Help Desk — Mold &amp; Container 통합 문의 포털</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+:root {
+  --bg-canvas: #f5f5f4;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #111315;
+  --bg-sidebar-hover: #202429;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --text-primary: #14171a;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-on-dark: #f9fafb;
+  --text-on-dark-muted: #9ca3af;
+
+  --accent: #f37321;
+  --accent-hover: #d95d10;
+  --accent-soft: #fff4ec;
+
+  --teal: #0d9488;
+  --teal-soft: #f0fdfa;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --rose: #e11d48;
+  --rose-soft: #fff1f2;
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.06);
+  --shadow-md: 0 8px 24px rgba(17, 19, 21, 0.1);
+  --shadow-lg: 0 20px 40px rgba(17, 19, 21, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Segoe UI", sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* App Shell */
+.app-shell {
+  display: grid;
+  grid-template-columns: 268px 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg-sidebar);
+  color: var(--text-on-dark);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 20px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(243, 115, 33, 0.25);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-on-dark-muted);
+}
+
+.nav-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-on-dark-muted);
+  padding: 0 10px 8px;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  text-align: left;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-item:hover {
+  background: var(--bg-sidebar-hover);
+  color: #fff;
+}
+
+.nav-item.active {
+  background: rgba(243, 115, 33, 0.2);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(243, 115, 33, 0.5);
+}
+
+.nav-lock {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.nav-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.share-card {
+  background: rgba(32, 36, 41, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.share-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.share-card-desc {
+  font-size: 11.5px;
+  color: var(--text-on-dark-muted);
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.share-url-box input {
+  width: 100%;
+  background: #111315;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  font-size: 11.5px;
+  color: #fdba74;
+  margin-bottom: 8px;
+}
+
+/* Main Area */
+.main-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.content {
+  padding: 24px 28px 40px;
+  max-width: 1380px;
+  width: 100%;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* Receipt Banner */
+.receipt-banner {
+  background: var(--emerald-soft);
+  border: 1px solid #a7f3d0;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.receipt-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #065f46;
+}
+
+.receipt-desc {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #047857;
+}
+
+.receipt-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.receipt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+/* Email Status Bar (Admin) */
+.email-status-bar {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.email-status-ok {
+  background: var(--emerald-soft);
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.email-status-warn {
+  background: var(--amber-soft);
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: #fff;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.btn-ghost {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #ffe4d1;
+}
+
+.btn-danger-text {
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid #fecdd3;
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-danger-text:hover {
+  background: #ffe4e6;
+}
+
+.icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: #fff;
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 20px;
+  transition: background 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: #f8fafc;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.notif-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--rose);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.card-desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Submit View Grid */
+.submit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 96px;
+}
+
+/* Lookup View */
+.lookup-wrap {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lookup-form {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr auto;
+  gap: 12px;
+}
+
+/* Form Elements */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.req {
+  color: var(--rose);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(243, 115, 33, 0.16);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.error-text {
+  color: var(--rose);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  cursor: pointer;
+  background: #fafbfc;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone svg {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.dropzone-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dropzone-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* Live Routing Preview */
+.routing-card {
+  border-top: 3px solid var(--accent);
+}
+
+.routing-section + .routing-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.routing-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+}
+
+.chip-matched {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: #fed7aa;
+}
+
+.chip-clickable {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip-clickable:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: #fdba74;
+}
+
+.empty-hint {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.empty-box {
+  background: #f8fafc;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.assignee-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assignee-preview-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+}
+
+.assignee-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.assignee-role {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.assignee-channels {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.channel-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-blue { background: var(--accent-soft); color: var(--accent); }
+.badge-teal { background: var(--teal-soft); color: var(--teal); }
+.badge-amber { background: var(--amber-soft); color: var(--amber); }
+.badge-rose { background: var(--rose-soft); color: var(--rose); }
+.badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+.badge-slate { background: #f1f5f9; color: #475569; }
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.kpi-blue .kpi-value { color: var(--accent); }
+.kpi-amber .kpi-value { color: var(--amber); }
+.kpi-emerald .kpi-value { color: var(--emerald); }
+
+/* Toolbar & Table */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.search-box input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-group select {
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 13px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.ticket-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.ticket-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: #f8fafc;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.ticket-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.ticket-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ticket-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.ticket-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ticket-title-cell {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.ticket-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Keywords & Members View */
+.keywords-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.section-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.section-desc {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.member-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.member-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.member-top-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.member-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.member-role {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.member-email {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.kw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kw-remove {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.kw-remove:hover {
+  opacity: 1;
+}
+
+.kw-add-form {
+  display: flex;
+  gap: 6px;
+}
+
+.kw-add-form input {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+
+.channel-toggles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.toggle-pill.active {
+  background: var(--emerald-soft);
+  border-color: #a7f3d0;
+  color: var(--emerald);
+}
+
+/* Drawers & Modals */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 40;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 420px;
+  max-width: 94vw;
+  height: 100vh;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-wide {
+  width: 560px;
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawer-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.drawer-header p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.drawer-meta-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.drawer-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notif-item {
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: #f8fafc;
+}
+
+.notif-item-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.notif-item-msg {
+  font-size: 13px;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  font-size: 13px;
+}
+
+.detail-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.detail-content-box {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+}
+
+.reply-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  font-size: 13px;
+}
+
+.reply-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: none;
+  place-items: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  width: 460px;
+  max-width: 100%;
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 80;
+}
+
+.toast {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  max-width: 400px;
+  border-left: 4px solid var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .submit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side-stack {
+    position: static;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-row-2,
+  .lookup-form {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}
+
+/* Full-screen Login Gate */
+.auth-screen {
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(circle at top right, #5c2707 0%, #16181c 48%, #0a0b0d 100%);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.lang-bar-top {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 5;
+}
+
+.lang-select {
+  appearance: none;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 7px 28px 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.lang-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.lang-select-light {
+  background-color: #ffffff;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+
+.lang-select-light option {
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.auth-screen[hidden],
+.app-shell[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 30px 28px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.auth-brand-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.auth-brand-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.role-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 6px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.role-tab.active {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.role-desc-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.demo-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.demo-divider::before,
+.demo-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.demo-login-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.demo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+}
+
+.demo-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.demo-btn span {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Logged-in User Pill */
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Partner Answer Banner */
+.partner-hero-banner {
+  background: linear-gradient(135deg, #14171a 0%, #272b30 100%);
+  border-left: 5px solid var(--accent);
+  color: #f8fafc;
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.partner-hero-banner h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.partner-hero-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.partner-answer-list,
+.qna-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.partner-answer-card,
+.qna-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.partner-answer-card {
+  border-left: 4px solid var(--accent);
+}
+
+.qna-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.qna-question {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  white-space: pre-wrap;
+  margin-bottom: 12px;
+}
+
+.qna-answer-box {
+  background: var(--accent-soft);
+  border: 1px solid #fed7aa;
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  font-size: 13.5px;
+}
+
+.qna-answer-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.qna-pending-box {
+  background: var(--amber-soft);
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #92400e;
+}
+
+.qna-followup-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid #64748b;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+.qna-followup-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.followup-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.followup-form-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.followup-form textarea {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  resize: vertical;
+  min-height: 54px;
+}
+
+.followup-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* PDF Preview Modal */
+.modal-pdf {
+  width: 92vw;
+  max-width: 1180px;
+  height: 90vh;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdf-modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pdf-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdf-iframe {
+  width: 100%;
+  flex: 1;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #525659;
+}
+
+.std-pdf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: #fafaf9;
+  border: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.std-pdf-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 210px;
+}
+
+  </style>
 </head>
 <body>
-<main>
-<h1>한국타이어 테크노돔 식단</h1>
-<div id="mobile">
-<div class="hero" aria-live="polite">
-<p class="when" id="when"></p>
-<div id="body"></div>
-</div>
-<div class="row" id="days" role="group" aria-label="요일"></div>
-<div class="row" id="meals" role="group" aria-label="끼니"></div>
-</div>
-<p class="note">식당 사정에 따라 메뉴가 바뀔 수 있어요. 끼니 기준 시간: 조식 9:00, 중식 13:30, 석식 19:30까지.</p>
-</main>
-<script>
-const D=["월","화","수","목","금","토","일"];let DATES=[],M,TO,TL,TD;
-const W5={dates:["11/23","11/24","11/25","11/26","11/27","11/28","11/29"],
-M:{조식:[
-{A:["설악추어탕","쌀밥","치킨너겟&머스타드","주키니호박볶음","도시락김","깍두기"]},
-{A:["로스햄구이&케찹","쌀밥","매콤어묵국","고사리나물","세발겉절이","깍두기"]},
-{A:["우양해장국","쌀밥","후랑크케찹볶음","감자조림","궁채절임","깍두기"]},
-{A:["쇠고기뭇국","쌀밥","두툼동그랑땡&케찹","우엉채볶음","롯초장무침","깍두기"]},
-{A:["북어해장국","쌀밥","꼬마돈가스&케찹","청포묵길가루무침","마늘종무침","석박지"]},
-{A:["얼큰유부우동컵","핫바&케찹","야쿠르트"]},
-{A:["김치볶음밥","고기찐만두","하루견과"]}],
-중식:[
-{A:["삼겹살김치찌개","귀리밥","계란찜","백순대볶음&들깨초장","숙주나물","깍두기"],B:["인도식마크니커리&강황밥","탄두리치킨","갈릭난","유부장국","떡먹는요거트","포기김치"]},
-{A:["버섯소불고기","쌀밥","조랭이떡국","미역줄기볶음","실곤약채소무침","포기김치"],B:["종합해장짱뽕","청양깐풍기","미니찐빵","추가밥","단무지","포기김치"]},
-{A:["묵은지등뼈감자탕","기장밥","해물부추전&초간장","도토리묵무침","양파고추지","석박지"],B:["분식스페셜세트","등심돈가스&김밥반쪽","국물밀떡볶이","교자만두튀김&간장","콘샐러드","포기김치","야쿠르트"]},
-{A:["강된장보리비빔밥&계란후라이","들깨미역국","너비아니엿장조림","가지나물","오이생채","포기김치"],B:["지도리우동&시찌미","자색고구마고로케&칠리소스","추가밥","삶은계란","참나물무침","깍두기"]},
-{A:["공주알밤이칼국수","언양식불고기&데리야끼","미니찹쌀도너츠","추가밥","해초무침","배추겉절이"],B:["햄마요덮밥","새우가스&타르소스","매운꼬치어묵","우동국","치커리생채","포기김치"]},
-{A:["매운동태찌개","쌀밥","고기산적조림","느타리버섯볶음","파래김자반","깍두기"]},
-{A:["사골왕만둣국","쌀밥","완자전&케찹","명엽채볶음","청경채생채","포기김치"]}],
-석식:[
-{A:["미트볼오므라이스","시금치또띠아피자","푸실리토마토샐러드","무비트피클","포기김치","제로펩시"]},
-{A:["제육볶음","쌀밥","시금치된장국","엄지버섯볶음","상추쌈&쌈장","포기김치"]},
-{A:["돼지국밥&다대기","쌀밥","두부구이","맛살겨자냉채","근대나물","볶음김치"]},
-{A:["광주식토막찌개","쌀밥","참치조림&김구이","옥수수전&간장","쪽갓겉절이","깍두기"]},
-{A:["얼큰닭개장","쌀밥","해물완자전&케찹","브로콜리숙회&초장","양파초절임","깍두기"]},
-{A:["나주곰탕&당면사리","쌀밥","진미채채소무침","연두부튀김&간장","유채나물","깍두기"]},
-{A:["고추장삼겹볶음","쌀밥","시락국","탕평채","오이맛고추쌈장무침","포기김치"]}]},
-TO:[
-["아이돌에그샌드&흰우유","하프-크랜베리치킨샌드","훈제옥살콤팩트&영양두유","더단백카라멜&보름달빵"],
-["햄치즈포테이토샌드&베지밀두유","하프-후레쉬에그샌드","큐브닭콤팩트&영양두유","멀티브랫팟&창억떡쏙망데떡"],
-["묵은치참치김밥&아몬드데이","치킨텐더콤팩트&영양두유","선식팔콤레이크&우유&크런치에너지바"],
-["케이준치킨샌드&초코우유","하프-블루베리베이글","불고기콤팩트&영양두유","이지프로틴시리얼&바나나"],
-["대만식햄치즈샌드&검은콩두유","데리야끼치킨콤팩트&바이오플레인","프로틴쉐이크초코&우유&온제전과"],
-[],[]],
-TL:[["등폭햄샌드&고칼슘두유"],["제육김밥&맛있는라면"],["케이준치킨에그샌드&매일두유"],["트리플치즈버거&펩시콜라"],["타코샐러드&아일랜드D&미니옥수수차"],[],[]],
-TD:[["소스쫑닭(갈릭마요)&제로펩시탱고"],["소스쫑닭(숯불갈비)&보성홍차아이스티제로"],["소스쫑닭(스리라차마요)&태양의마테차"],["소스쫑닭(중화칠리)&데일리씨레몬워터"],["소스쫑닭(버터커리)&밀싹보리차"],[],[]]};
-const WEEKS=[W5];
-const ENDS=[["조식",9*60],["중식",13.5*60],["석식",19.5*60]];
-const now=new Date();
-const mins=now.getHours()*60+now.getMinutes();
-let inWeek,meal,day,T;
-let wk=0;
-const MD=String(now.getMonth()+1).padStart(2,"0")+"/"+String(now.getDate()).padStart(2,"0");
-function useWeek(i){wk=i;DATES=WEEKS[i].dates;M=WEEKS[i].M;TO=WEEKS[i].TO;TL=WEEKS[i].TL;TD=WEEKS[i].TD}
-function pickWeek(i){useWeek(i);const k=DATES.indexOf(MD);T=k;day=k>=0?k:0;render()}
-function setup(){
-const f=WEEKS.findIndex(w=>w.dates.includes(MD));
-useWeek(f>=0?f:WEEKS.length-1);
-const k=DATES.indexOf(MD);
-inWeek=k>=0;
-meal=null;for(const [m,e] of ENDS){if(mins<e){meal=m;break}}
-day=inWeek?k:0;T=inWeek?k:-1;
-if(!meal){meal="조식";if(inWeek){if(k<6)day=k+1;else if(wk+1<WEEKS.length){useWeek(wk+1);day=0;T=-1}}}}
-setup();
-const $=id=>document.getElementById(id);
-function btns(el,items,sel,fn,tod){el.innerHTML="";items.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",String(i===sel||t===sel));if(tod===i)b.className="today";b.onclick=()=>fn(i,t);el.appendChild(b)})}
-function render(){
-document.querySelector("h1").textContent="한국타이어 테크노돔 · "+DATES[0]+"–"+DATES[6]+" 식단";
-btns($("days"),D.map((d,i)=>d+"\n"+DATES[i]),day,(i)=>{day=i;render()},T);
-btns($("meals"),["조식","중식","석식"],meal,(i,t)=>{meal=t;render()});
-const c=M[meal][day];
-$("when").textContent=DATES[day]+"("+D[day]+") "+meal+(day===T?" · 오늘":"");
-const blk=(n,a)=>'<div class="corner"><b>'+n+'</b><p class="main-dish">'+a[0]+'</p><ul class="sides">'+a.slice(1).map(x=>"<li>"+x+"</li>").join("")+"</ul></div>";
-const TG=meal==="조식"?TO[day]:meal==="중식"?TL[day]:TD[day];
-const tg=TG.length?'<div class="corner"><b>To Go 코너 · 택1</b><ul class="sides">'+TG.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>":"";
-$("body").innerHTML=blk(meal==="중식"?"A코너":"오늘의 메뉴",c.A)+(c.B?blk("B코너",c.B):"")+tg}
-render();
-</script>
+  <!-- FULL-SCREEN LOGIN GATE (First Page) -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="lang-bar-top">
+      <select class="lang-select" data-lang-switch aria-label="Language">
+        <option value="ko">🌐 한국어</option>
+        <option value="en">🌐 English</option>
+      </select>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAYAAADkgu3FAAAB60lEQVR4AexSSUgcURB93dM9SzOJhISQhGy3RBAjSSAQCEJCQkLAgwqCeFEPCqIHEUEQLx68CApeBHG5KHjRi6IoKCooqBcXUFQGRRFcQXEZe6a77SpxGHp6xtGDB/VD1X+vqqve//VbNG5pibil9SB040Hf89EZR3s4rvrMpm8u4KyznLHaUwNtaYwx5e3me63Rab7JUA8h4QX03dULrjwBHeKC2Pu4hQz/EQJDjdxFfJNsiqxB31ph7nj5AXRDIoL3KW0RFpeQvuODvzkP+v46N5C/ZUEdqGcsuL0Q36YgODfAXHydxLvV2QrpG/MITndBHWyAv60Apw2ZodNLyf8QnOmFvj7LveTvOQiMNsM4PWAuJf3h3epshYRHzxA0Hzcw1grNNxWqEZwKtMURaMvjHHO8SwFcXgQmOpgLj59DSvzJ2OrshcyHdmfXgYwe/bLIUE9ARpyawvwJ1L5aomzOv6WA7GJsdaI1EM4dH1OhlHRD+vQ/PMzYONyGtjDMmJz8IxfRxkb5mEL0AZ3QlVENV1olCHMs3Jk3oJzzd3F4NAKLEZEoAelrOjz5LRBfJULwJMDx/gucv4qglPWDclHKQuG4haiCRDyF7VAqhuHOa4Kcms+ilLvKriV0VbNY+QehWNOJmbt7ozsHAAD//z1OdrEAAAAGSURBVAMATovryX/74DIAAAAASUVORK5CYII=" alt="Hankook Tire CI" />
+        </div>
+        <div>
+          <div class="auth-brand-title">M&amp;B Mold Help Desk</div>
+          <div class="auth-brand-sub" data-i18n="loginSub">권한별 로그인 후 맞춤 화면으로 이동합니다</div>
+        </div>
+      </div>
+
+      <form id="portal-login-form" class="form-stack">
+        <div class="field">
+          <label for="login-org"><span data-i18n="orgLabel">소속</span> <span class="req">*</span></label>
+          <select id="login-org" required>
+            <option value="" disabled selected data-i18n="orgPlaceholder">소속을 선택해 주세요</option>
+            <optgroup label="1. 외부 업체" id="login-optgroup-partner">
+              <option value="Hankook precision works" data-i18n="org_hpw">Hankook precision works</option>
+              <option value="세영 TMS" data-i18n="org_seyoung">세영 TMS</option>
+              <option value="대광기업" data-i18n="org_daekwang">대광기업</option>
+              <option value="신우금형" data-i18n="org_shinwoo">신우금형</option>
+              <option value="혜원" data-i18n="org_hyewon">혜원</option>
+              <option value="에스텍" data-i18n="org_stech">에스텍</option>
+              <option value="다이나믹 디자인" data-i18n="org_dynamic">다이나믹 디자인</option>
+            </optgroup>
+            <optgroup label="2. Hankook tire &amp; technology 소속" id="login-optgroup-htt">
+              <option value="Mold &amp; Bladder팀" data-i18n="org_mb">Mold &amp; Bladder팀</option>
+              <option value="HTT 타팀" data-i18n="org_htt">HTT 타팀</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label for="login-password"><span data-i18n="pwLabel">PW</span> <span class="req">*</span></label>
+          <input type="password" id="login-password" data-i18n-placeholder="pwPlaceholder" placeholder="비밀번호 입력" required />
+        </div>
+        <div id="portal-login-error" class="error-text" hidden></div>
+        <button type="submit" class="btn btn-primary btn-full" data-i18n="loginBtn">로그인</button>
+      </form>
+
+      <div class="demo-divider" data-i18n="demoDivider">권한별 빠른 테스트 로그인 (개발용)</div>
+      <div class="demo-login-grid">
+        <button type="button" class="demo-btn" data-quick-login="Mold &amp; Bladder팀">
+          <strong data-i18n="org_mb" style="font-weight:700;">Mold &amp; Bladder팀</strong>
+          <span data-i18n="demoAdmin">전체 관리자</span>
+        </button>
+        <button type="button" class="demo-btn" data-quick-login="HTT 타팀">
+          <strong data-i18n="org_htt" style="font-weight:700;">HTT 타팀</strong>
+          <span data-i18n="demoInternal">Q&amp;A 검색 + 문의</span>
+        </button>
+        <button type="button" class="demo-btn" data-quick-login="Hankook precision works">
+          <strong data-i18n="demoPartnerTitle" style="font-weight:700;">외부 업체</strong>
+          <span data-i18n="demoPartnerSub">HPW Q&amp;A</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN PORTAL SHELL (Shown after Login) -->
+  <div class="app-shell" id="app-shell" hidden>
+    <!-- Left Sidebar -->
+    <aside class="sidebar" aria-label="주 메뉴">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAYCAYAAADkgu3FAAAB60lEQVR4AexSSUgcURB93dM9SzOJhISQhGy3RBAjSSAQCEJCQkLAgwqCeFEPCqIHEUEQLx68CApeBHG5KHjRi6IoKCooqBcXUFQGRRFcQXEZe6a77SpxGHp6xtGDB/VD1X+vqqve//VbNG5pibil9SB040Hf89EZR3s4rvrMpm8u4KyznLHaUwNtaYwx5e3me63Rab7JUA8h4QX03dULrjwBHeKC2Pu4hQz/EQJDjdxFfJNsiqxB31ph7nj5AXRDIoL3KW0RFpeQvuODvzkP+v46N5C/ZUEdqGcsuL0Q36YgODfAXHydxLvV2QrpG/MITndBHWyAv60Apw2ZodNLyf8QnOmFvj7LveTvOQiMNsM4PWAuJf3h3epshYRHzxA0Hzcw1grNNxWqEZwKtMURaMvjHHO8SwFcXgQmOpgLj59DSvzJ2OrshcyHdmfXgYwe/bLIUE9ARpyawvwJ1L5aomzOv6WA7GJsdaI1EM4dH1OhlHRD+vQ/PMzYONyGtjDMmJz8IxfRxkb5mEL0AZ3QlVENV1olCHMs3Jk3oJzzd3F4NAKLEZEoAelrOjz5LRBfJULwJMDx/gucv4qglPWDclHKQuG4haiCRDyF7VAqhuHOa4Kcms+ilLvKriV0VbNY+QehWNOJmbt7ozsHAAD//z1OdrEAAAAGSURBVAMATovryX/74DIAAAAASUVORK5CYII=" alt="Hankook Tire CI" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">M&amp;B Mold Help Desk</span>
+          <span class="brand-sub" data-i18n="brandSub">Mold &amp; Container 통합 창구</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-section-label" id="nav-label-common" data-i18n="navPortal">포털 메뉴</div>
+
+        <button class="nav-item" data-view="partner" data-roles="partner" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Q&amp;A</span>
+        </button>
+
+        <button class="nav-item" data-view="qna" data-roles="internal,mold_team" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <span data-i18n="navQna">사내 Q&amp;A 이력 검색</span>
+        </button>
+
+        <button class="nav-item" data-view="submit" data-roles="partner,internal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span data-i18n="navSubmit">문의 등록</span>
+        </button>
+
+        <button class="nav-item" data-view="inspection" data-roles="mold_team" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span data-i18n="navInspection">검사</span>
+        </button>
+
+        <button class="nav-item" data-view="standards" data-roles="internal,mold_team" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span data-i18n="navStandards">Mold 사내 표준</span>
+        </button>
+
+        <div class="nav-section-label" id="nav-label-admin" data-roles="mold_team" style="margin-top: 16px;" data-i18n="navAdmin">Mold 팀 관리자</div>
+        <button class="nav-item" data-view="board" data-roles="mold_team" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 4v16" />
+          </svg>
+          <span data-i18n="navBoard">통합 문의 현황</span>
+          <span class="nav-badge" id="nav-open-count">0</span>
+        </button>
+
+        <button class="nav-item" data-view="keywords" data-roles="mold_team" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+            <circle cx="7" cy="7" r="1.5" />
+          </svg>
+          <span data-i18n="navKeywords">키워드 · 이메일 설정</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer" data-roles="mold_team">
+        <div class="share-card">
+          <div class="share-card-title" data-i18n="shareTitle">부서·협력사 공유 링크</div>
+          <p class="share-card-desc" data-i18n="shareDesc">사내 AX팀 배포 후 아래 주소로 각 부서·협력사에 공유할 수 있습니다.</p>
+          <div class="share-url-box">
+            <input type="text" id="portal-url-input" readonly value="" aria-label="포털 공유 주소" />
+          </div>
+          <button class="btn btn-primary btn-full btn-sm" id="copy-url-btn" type="button" data-i18n="copyLink">
+            링크 복사하기
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Mold · Container 통합 문의 포털</h1>
+          <p class="page-subtitle" id="page-subtitle"></p>
+        </div>
+        <div class="topbar-actions">
+          <select class="lang-select lang-select-light" data-lang-switch aria-label="Language">
+            <option value="ko">🌐 한국어</option>
+            <option value="en">🌐 English</option>
+          </select>
+
+          <div class="user-pill" id="current-user-pill"></div>
+
+          <button class="btn btn-ghost btn-sm" id="share-modal-btn" data-roles="mold_team" type="button" data-i18n="copyPortalUrl">
+            포털 주소 복사
+          </button>
+
+          <button class="icon-btn" id="notif-toggle-btn" data-roles="mold_team" type="button" aria-label="자동 알림 발송 내역">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="notif-dot" id="notif-badge">0</span>
+          </button>
+
+          <button class="btn btn-secondary btn-sm" id="logout-btn" type="button" data-i18n="logoutBtn">
+            로그아웃 / 권한 전환
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: Public Inquiry Submission -->
+        <section class="view active" id="view-submit" aria-label="문의 등록 화면">
+          <div class="receipt-banner" id="receipt-banner" hidden>
+            <div>
+              <div class="receipt-title" data-i18n="receiptTitle">문의가 정상적으로 접수되었습니다!</div>
+              <p class="receipt-desc" id="receipt-desc"></p>
+            </div>
+            <div class="receipt-actions">
+              <strong class="receipt-code" id="receipt-code"></strong>
+              <button class="btn btn-secondary btn-sm" id="receipt-lookup-btn" type="button" data-i18n="receiptBtn">내 문의 바로 조회</button>
+            </div>
+          </div>
+
+          <div class="submit-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" data-i18n="submitCardTitle">신규 문의 작성</h2>
+                  <p class="card-desc" data-i18n="submitCardDesc">금형 제작처(협력사) 및 유관 부서에서 Mold · Container 문의를 통합 접수합니다.</p>
+                </div>
+                <span class="badge badge-blue" data-i18n="autoAssignBadge">자동 담당자 배정</span>
+              </div>
+
+              <form id="inquiry-form" class="form-stack">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="inq-category"><span data-i18n="catLabel">문의 구분</span> <span class="req">*</span></label>
+                    <select id="inq-category" required>
+                      <option value="Mold">Mold</option>
+                      <option value="Container">Container</option>
+                      <option value="Bead Ring">Bead Ring</option>
+                      <option value="AVH">AVH</option>
+                      <option value="도면문의" data-i18n="catDrawing">도면문의</option>
+                      <option value="납기" data-i18n="catDelivery">납기</option>
+                      <option value="검사" data-i18n="catInspection">검사</option>
+                      <option value="기타" data-i18n="catOther">기타</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="inq-dept"><span data-i18n="deptLabel">요청 소속 / 제작처</span> <span class="req">*</span></label>
+                    <select id="inq-dept" required>
+                      <optgroup label="1. 외부 업체" id="form-optgroup-partner">
+                        <option value="Hankook precision works" data-i18n="org_hpw">Hankook precision works</option>
+                        <option value="세영 TMS" data-i18n="org_seyoung">세영 TMS</option>
+                        <option value="대광기업" data-i18n="org_daekwang">대광기업</option>
+                        <option value="신우금형" data-i18n="org_shinwoo">신우금형</option>
+                        <option value="혜원" data-i18n="org_hyewon">혜원</option>
+                        <option value="에스텍" data-i18n="org_stech">에스텍</option>
+                        <option value="다이나믹 디자인" data-i18n="org_dynamic">다이나믹 디자인</option>
+                      </optgroup>
+                      <optgroup label="2. Hankook tire &amp; technology 소속" id="form-optgroup-htt">
+                        <option value="Mold &amp; Bladder팀" data-i18n="org_mb">Mold &amp; Bladder팀</option>
+                        <option value="HTT 타팀" data-i18n="org_htt">HTT 타팀</option>
+                      </optgroup>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field" id="inq-code-field">
+                  <label for="inq-code" data-i18n="codeLabel">관련 도번</label>
+                  <input type="text" id="inq-code" data-i18n-placeholder="codePh" placeholder="예: RTV-261111" />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="inq-requester"><span data-i18n="requesterLabel">요청자 성명</span> <span class="req">*</span></label>
+                    <input type="text" id="inq-requester" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="inq-contact"><span data-i18n="contactLabel">회신 이메일</span> <span class="req">*</span></label>
+                    <input type="email" id="inq-contact" required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="inq-title"><span data-i18n="titleLabel">문의 제목</span> <span class="req">*</span></label>
+                  <input type="text" id="inq-title" data-i18n-placeholder="titlePh" placeholder="예: MLD-2026-042 도면 치수 및 납기 일정 확인 요청" required />
+                </div>
+
+                <div class="field">
+                  <label for="inq-content"><span data-i18n="contentLabel">상세 문의 내용</span> <span class="req">*</span></label>
+                  <textarea id="inq-content" rows="6" data-i18n-placeholder="contentPh" placeholder="문제 현상, 도면 리비전, 요청 일정 등을 구체적으로 입력해 주세요.&#10;(문의 구분 및 내용에 등록된 키워드가 포함되면 담당자가 자동 매칭됩니다.)" required></textarea>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="attachLabel">도면 / 사진 첨부 (선택)</label>
+                  <label class="dropzone" for="inq-file">
+                    <input type="file" id="inq-file" multiple hidden />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span class="dropzone-title" data-i18n="dropzoneTitle">클릭하여 도면(PDF/STEP) 또는 불량 사진 첨부</span>
+                    <span class="dropzone-sub" id="file-list-label" data-i18n="noFile">선택된 파일 없음</span>
+                  </label>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-secondary" id="fill-sample-btn" type="button" data-i18n="fillSample">샘플 문의 자동 입력</button>
+                  <button class="btn btn-primary" id="submit-inquiry-btn" type="submit" data-i18n="submitBtn">문의 등록 및 담당자 알림 발송</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Keyword Routing Preview -->
+            <div class="side-stack">
+              <div class="card routing-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" data-i18n="routingTitle">실시간 키워드 자동 매칭</h2>
+                    <p class="card-desc" data-i18n="routingDesc">문의 구분·제목·내용에 포함된 키워드를 감지해 알림 수신 담당자를 미리 보여줍니다.</p>
+                  </div>
+                </div>
+
+                <div class="routing-section">
+                  <div class="routing-label" data-i18n="detectedKw">감지된 키워드</div>
+                  <div class="chip-wrap" id="live-matched-keywords">
+                    <span class="empty-hint" data-i18n="detectedKwEmpty">문의 내용을 입력하면 키워드가 자동 감지됩니다.</span>
+                  </div>
+                </div>
+
+                <div class="routing-section">
+                  <div class="routing-label" data-i18n="autoNotifyTarget">자동 이메일 알림 수신 예정 (M&amp;B팀)</div>
+                  <div class="assignee-preview-list" id="live-matched-assignees">
+                    <div class="empty-box" data-i18n="noMatchFallback">
+                      매칭된 키워드가 없으면 M&amp;B 공통 접수함으로 전달됩니다.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title" data-i18n="quickKwTitle">자주 사용되는 키워드</h2>
+                    <p class="card-desc" data-i18n="quickKwDesc">클릭하면 문의 내용에 빠르게 추가됩니다.</p>
+                  </div>
+                </div>
+                <div class="chip-wrap" id="quick-keyword-chips"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2A: External Partner Answer Banner (Own Inquiries Only) -->
+        <section class="view" id="view-partner" aria-label="외부 업체 문의 답변 배너">
+          <div class="partner-hero-banner">
+            <div>
+              <h2 id="partner-banner-heading">Q&amp;A</h2>
+              <p data-i18n="partnerBannerDesc">보안을 위해 로그인하신 업체에서 접수한 문의와 M&amp;B팀 답변 내용만 표시됩니다.</p>
+            </div>
+            <button class="btn btn-primary" id="partner-go-submit-btn" type="button" data-i18n="newInquiryBtn">+ 새 문의 등록</button>
+          </div>
+
+          <div class="card" style="margin-bottom: 16px; padding: 14px 18px;">
+            <div class="toolbar" style="margin-bottom: 0;">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="partner-search" data-i18n-placeholder="qnaSearchPh" placeholder="키워드, 도번, 제목, 문의·답변 내용 검색..." />
+              </div>
+              <div class="filter-group">
+                <select id="partner-filter-cat" aria-label="구분 필터">
+                  <option value="ALL" data-i18n="allCategories">전체 구분</option>
+                  <option value="Mold">Mold</option>
+                  <option value="Container">Container</option>
+                  <option value="Bead Ring">Bead Ring</option>
+                  <option value="AVH">AVH</option>
+                  <option value="도면문의" data-i18n="catDrawing">도면문의</option>
+                  <option value="납기" data-i18n="catDelivery">납기</option>
+                  <option value="검사" data-i18n="catInspection">검사</option>
+                  <option value="기타" data-i18n="catOther">기타</option>
+                </select>
+                <select id="partner-filter-status" aria-label="상태 필터">
+                  <option value="ALL" data-i18n="allStatuses">전체 상태</option>
+                  <option value="접수대기" data-i18n="stPending">접수대기</option>
+                  <option value="처리중" data-i18n="stProgress">처리중</option>
+                  <option value="완료" data-i18n="stDone">완료</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="partner-answer-list" id="partner-answer-list"></div>
+        </section>
+
+        <!-- VIEW 2B: Internal Q&A Archive (Developers & Other Internal Teams) -->
+        <section class="view" id="view-qna" aria-label="사내 Q&A 이력 검색">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" data-i18n="qnaCardTitle">사내 Mold · Container Q&amp;A 이력 검색</h2>
+                <p class="card-desc" data-i18n="qnaCardDesc">이전 문의 내용과 M&amp;B팀 답변 이력을 먼저 검색해 보시고, 해결되지 않는 건은 새 문의를 등록해 주세요.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="qna-go-submit-btn" data-roles="internal" type="button" data-i18n="newInquiryBtn">+ 새 문의 등록</button>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 0;">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="qna-search" data-i18n-placeholder="qnaSearchPh" placeholder="키워드, 금형코드, 제목, 답변 내용 검색 (예: 수축, Bead Ring, 납기)..." />
+              </div>
+
+              <div class="filter-group">
+                <select id="qna-category" aria-label="Q&A 구분 필터">
+                  <option value="ALL" data-i18n="allCategories">전체 구분</option>
+                  <option value="Mold">Mold</option>
+                  <option value="Container">Container</option>
+                  <option value="Bead Ring">Bead Ring</option>
+                  <option value="AVH">AVH</option>
+                  <option value="도면문의" data-i18n="catDrawing">도면문의</option>
+                  <option value="납기" data-i18n="catDelivery">납기</option>
+                  <option value="검사" data-i18n="catInspection">검사</option>
+                  <option value="기타" data-i18n="catOther">기타</option>
+                </select>
+                <select id="qna-status" aria-label="Q&A 상태 필터">
+                  <option value="ALL" data-i18n="allStatuses">전체 상태</option>
+                  <option value="완료" data-i18n="stDone">완료</option>
+                  <option value="처리중" data-i18n="stProgress">처리중</option>
+                  <option value="접수대기" data-i18n="stPending">접수대기</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="qna-list" id="qna-list"></div>
+        </section>
+
+        <!-- VIEW 3: Admin Ticket Board (M&B Team Only) -->
+        <section class="view" id="view-board" aria-label="통합 문의 현황 화면">
+          <div class="email-status-bar email-status-warn">
+            <span data-i18n="localBanner">로컬 HTML 개발 모드: 현재 브라우저 저장소(localStorage)로 동작 중입니다. AX팀 내부 서버 배포 시 실제 DB 및 사내 메일(SMTP)과 연결됩니다.</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="kpiTotal">전체 문의</span>
+              <strong class="kpi-value" id="kpi-total">0</strong>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <span class="kpi-label" data-i18n="stPending">접수대기</span>
+              <strong class="kpi-value" id="kpi-open">0</strong>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <span class="kpi-label" data-i18n="kpiProgress">담당자 처리 중</span>
+              <strong class="kpi-value" id="kpi-progress">0</strong>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <span class="kpi-label" data-i18n="kpiDone">답변 완료</span>
+              <strong class="kpi-value" id="kpi-done">0</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="filter-search" data-i18n-placeholder="boardSearchPh" placeholder="제목, 금형코드, 요청자, 키워드 검색..." />
+              </div>
+
+              <div class="filter-group">
+                <select id="filter-category" aria-label="카테고리 필터">
+                  <option value="ALL" data-i18n="allCategories">전체 구분</option>
+                  <option value="Mold">Mold</option>
+                  <option value="Container">Container</option>
+                  <option value="Bead Ring">Bead Ring</option>
+                  <option value="AVH">AVH</option>
+                  <option value="도면문의" data-i18n="catDrawing">도면문의</option>
+                  <option value="납기" data-i18n="catDelivery">납기</option>
+                  <option value="검사" data-i18n="catInspection">검사</option>
+                  <option value="기타" data-i18n="catOther">기타</option>
+                </select>
+
+                <select id="filter-status" aria-label="상태 필터">
+                  <option value="ALL" data-i18n="allStatuses">전체 상태</option>
+                  <option value="접수대기" data-i18n="stPending">접수대기</option>
+                  <option value="처리중" data-i18n="stProgress">처리중</option>
+                  <option value="완료" data-i18n="stDone">완료</option>
+                </select>
+
+                <select id="filter-assignee" aria-label="담당자 필터">
+                  <option value="ALL" data-i18n="allAssignees">전체 담당자</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="ticket-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colId">접수번호</th>
+                    <th data-i18n="colCat">구분</th>
+                    <th data-i18n="colTitle">문의 제목 / 매칭 키워드</th>
+                    <th data-i18n="colRequester">요청 소속 · 요청자</th>
+                    <th data-i18n="colAssignee">자동 배정 담당자</th>
+                    <th data-i18n="colStatus">상태</th>
+                    <th data-i18n="colCreated">접수일시</th>
+                    <th data-i18n="colAction">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="ticket-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: Admin Keyword & Email Management -->
+        <section class="view" id="view-keywords" aria-label="키워드 및 알림 설정 화면">
+          <div class="keywords-header-bar">
+            <div>
+              <h2 class="section-heading" data-i18n="kwHeading">M&amp;B팀 담당자별 키워드 · 이메일 알림 설정</h2>
+              <p class="section-desc" data-i18n="kwDesc">
+                각 담당자의 회사 이메일과 전담 키워드를 등록/수정/삭제할 수 있습니다. 문의 접수 시 일치하는 담당자에게 알림이 자동 매칭됩니다.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="open-add-member-btn" type="button" data-i18n="addMemberBtn">+ 담당자 추가</button>
+          </div>
+
+          <div class="member-grid" id="member-cards-grid"></div>
+        </section>
+
+        <!-- VIEW 5: Inspection Management (Mold Team) -->
+        <section class="view" id="view-inspection" aria-label="검사 관리 화면">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label" data-i18n="inspTotal">전체 검사 이력</span>
+              <strong class="kpi-value" id="insp-kpi-total">0</strong>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <span class="kpi-label" data-i18n="inspWait">검사 대기</span>
+              <strong class="kpi-value" id="insp-kpi-wait">0</strong>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <span class="kpi-label" data-i18n="inspPass">합격 (OK)</span>
+              <strong class="kpi-value" id="insp-kpi-pass">0</strong>
+            </div>
+            <div class="kpi-card" style="--rose:#e11d48;">
+              <span class="kpi-label" data-i18n="inspFail">부적합 / 재검 (NG)</span>
+              <strong class="kpi-value" id="insp-kpi-fail" style="color: var(--rose);">0</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="insp-search" data-i18n-placeholder="inspSearchPh" placeholder="금형코드, 제작처, 검사 항목 검색..." />
+              </div>
+
+              <div class="filter-group">
+                <select id="insp-filter-cat" aria-label="검사 구분">
+                  <option value="ALL" data-i18n="allCategories">전체 구분</option>
+                  <option value="Mold">Mold</option>
+                  <option value="Container">Container</option>
+                  <option value="Bead Ring">Bead Ring</option>
+                  <option value="AVH">AVH</option>
+                </select>
+                <select id="insp-filter-result" aria-label="검사 판정">
+                  <option value="ALL" data-i18n="inspAllResult">전체 판정</option>
+                  <option value="대기" data-i18n="inspResWait">대기</option>
+                  <option value="합격" data-i18n="inspResPass">합격(OK)</option>
+                  <option value="부적합" data-i18n="inspResFail">부적합(NG)</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="open-add-insp-btn" type="button" data-i18n="addInspBtn">+ 검사 등록</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="ticket-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="inspColCode">금형 / 품목 코드</th>
+                    <th data-i18n="colCat">구분</th>
+                    <th data-i18n="inspColMaker">제작처</th>
+                    <th data-i18n="inspColType">검사 유형</th>
+                    <th data-i18n="inspColNote">주요 측정 / 특이사항</th>
+                    <th data-i18n="inspColResult">판정</th>
+                    <th data-i18n="inspColDate">검사일</th>
+                    <th data-i18n="colAction">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="insp-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: Mold Internal Standards (Mold Team) -->
+        <section class="view" id="view-standards" aria-label="Mold 사내 표준 화면">
+          <div class="keywords-header-bar">
+            <div>
+              <h2 class="section-heading" data-i18n="stdHeading">Mold · Container 사내 표준 문서함</h2>
+              <p class="section-desc" data-i18n="stdDesc">
+                설계 기준, 공차 표준, 제작 가이드, 검사 체크리스트 등 M&amp;B팀 내부 표준 문서를 관리합니다.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="open-add-std-btn" data-roles="mold_team" type="button" data-i18n="addStdBtn">+ 표준 문서 등록</button>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="toolbar" style="margin-bottom: 0;">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" id="std-search" data-i18n-placeholder="stdSearchPh" placeholder="문서번호, 표준명, 키워드 검색..." />
+              </div>
+
+              <div class="filter-group">
+                <select id="std-filter-cat" aria-label="표준 분류">
+                  <option value="ALL" data-i18n="stdAllCat">전체 표준 분류</option>
+                  <option value="Mold 설계 표준">Mold 설계 표준</option>
+                  <option value="Container 표준">Container 표준</option>
+                  <option value="Bead Ring / AVH">Bead Ring / AVH</option>
+                  <option value="검사 · 공차 기준">검사 · 공차 기준</option>
+                  <option value="제작 · 납기 가이드">제작 · 납기 가이드</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="member-grid" id="std-cards-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Notification Log Drawer -->
+  <aside class="drawer" id="notif-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3 data-i18n="notifTitle">자동 이메일 발송 로그</h3>
+        <p data-i18n="notifDesc">키워드 매칭으로 담당자에게 전송된 알림 기록</p>
+      </div>
+      <button class="icon-btn" id="close-notif-drawer" type="button" aria-label="닫기">&times;</button>
+    </div>
+    <div class="drawer-body" id="notif-log-list"></div>
+  </aside>
+
+  <!-- Ticket Detail Drawer -->
+  <aside class="drawer drawer-wide" id="ticket-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-meta-row" id="detail-badges"></div>
+        <h3 id="detail-title">문의 상세</h3>
+      </div>
+      <button class="icon-btn" id="close-ticket-drawer" type="button" aria-label="닫기">&times;</button>
+    </div>
+    <div class="drawer-body" id="ticket-detail-body"></div>
+  </aside>
+
+  <!-- Add Member Modal -->
+  <div class="modal-backdrop" id="member-modal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>M&amp;B팀 담당자 등록</h3>
+        <button class="icon-btn" id="close-member-modal" type="button" aria-label="닫기">&times;</button>
+      </div>
+      <form id="add-member-form" class="form-stack">
+        <div class="field">
+          <label for="mem-name">담당자 이름 <span class="req">*</span></label>
+          <input type="text" id="mem-name" placeholder="예: 정하늘 책임" required />
+        </div>
+        <div class="field">
+          <label for="mem-role">담당 파트 <span class="req">*</span></label>
+          <input type="text" id="mem-role" placeholder="예: Mold / Container / Bead Ring" required />
+        </div>
+        <div class="field">
+          <label for="mem-email">알림 수신 회사 이메일 <span class="req">*</span></label>
+          <input type="email" id="mem-email" placeholder="예: haneul.jung@hankookn.com" required />
+        </div>
+        <div class="field">
+          <label for="mem-keywords">초기 담당 키워드 (쉼표로 구분)</label>
+          <input type="text" id="mem-keywords" placeholder="예: Mold, Container, Bead Ring, AVH, 도면, 납기" />
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="cancel-member-modal" type="button">취소</button>
+          <button class="btn btn-primary" type="submit">담당자 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Inspection Modal -->
+  <div class="modal-backdrop" id="inspection-modal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 data-i18n="addInspTitle">검사 이력 등록</h3>
+        <button class="icon-btn" id="close-insp-modal" type="button" aria-label="닫기">&times;</button>
+      </div>
+      <form id="add-insp-form" class="form-stack">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="insp-code">금형 / 품목 코드 <span class="req">*</span></label>
+            <input type="text" id="insp-code" placeholder="예: MLD-2026-048" required />
+          </div>
+          <div class="field">
+            <label for="insp-cat">구분 <span class="req">*</span></label>
+            <select id="insp-cat" required>
+              <option value="Mold">Mold</option>
+              <option value="Container">Container</option>
+              <option value="Bead Ring">Bead Ring</option>
+              <option value="AVH">AVH</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="insp-maker">제작처 <span class="req">*</span></label>
+            <select id="insp-maker" required>
+              <option value="Hankook precision works">Hankook precision works</option>
+              <option value="세영 TMS">세영 TMS</option>
+              <option value="대광기업">대광기업</option>
+              <option value="신우금형">신우금형</option>
+              <option value="혜원">혜원</option>
+              <option value="에스텍">에스텍</option>
+              <option value="다이나믹 디자인">다이나믹 디자인</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="insp-type">검사 유형 <span class="req">*</span></label>
+            <select id="insp-type" required>
+              <option value="CMM 3차원 측정">CMM 3차원 측정</option>
+              <option value="외관 / 표면 검사">외관 / 표면 검사</option>
+              <option value="조립 / 간섭 검사">조립 / 간섭 검사</option>
+              <option value="입고 최종 검사">입고 최종 검사</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="insp-result">판정 <span class="req">*</span></label>
+            <select id="insp-result" required>
+              <option value="대기">대기</option>
+              <option value="합격">합격 (OK)</option>
+              <option value="부적합">부적합 / 재검 (NG)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="insp-date">검사일 <span class="req">*</span></label>
+            <input type="date" id="insp-date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="insp-note">주요 측정 결과 / 특이사항 <span class="req">*</span></label>
+          <textarea id="insp-note" rows="3" placeholder="예: 파팅라인 단차 0.02mm 이내 양호, 벤트홀 막힘 없음" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="cancel-insp-modal" type="button">취소</button>
+          <button class="btn btn-primary" type="submit">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Standard Document Modal -->
+  <div class="modal-backdrop" id="standard-modal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 data-i18n="addStdTitle">Mold 사내 표준 문서 등록</h3>
+        <button class="icon-btn" id="close-std-modal" type="button" aria-label="닫기">&times;</button>
+      </div>
+      <form id="add-std-form" class="form-stack">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="std-docno">문서 번호 <span class="req">*</span></label>
+            <input type="text" id="std-docno" placeholder="예: STD-MLD-005" required />
+          </div>
+          <div class="field">
+            <label for="std-rev">리비전 <span class="req">*</span></label>
+            <input type="text" id="std-rev" placeholder="예: Rev.1" value="Rev.1" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="std-cat">표준 분류 <span class="req">*</span></label>
+            <select id="std-cat" required>
+              <option value="Mold 설계 표준">Mold 설계 표준</option>
+              <option value="Container 표준">Container 표준</option>
+              <option value="Bead Ring / AVH">Bead Ring / AVH</option>
+              <option value="검사 · 공차 기준">검사 · 공차 기준</option>
+              <option value="제작 · 납기 가이드">제작 · 납기 가이드</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="std-owner">관리 담당자 <span class="req">*</span></label>
+            <input type="text" id="std-owner" placeholder="예: 박효신" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="std-title">표준 문서 제목 <span class="req">*</span></label>
+          <input type="text" id="std-title" placeholder="예: 3D Printing Mold 사이프 설계 공차 기준" required />
+        </div>
+        <div class="field">
+          <label for="std-summary">핵심 내용 요약 <span class="req">*</span></label>
+          <textarea id="std-summary" rows="3" placeholder="적용 대상, 주요 공차 기준, 개정 사유 등을 간단히 입력해 주세요." required></textarea>
+        </div>
+        <div class="field">
+          <label>표준 문서 / 도면 PDF 첨부 (웹 미리보기 지원)</label>
+          <label class="dropzone" for="std-pdf-file" style="padding: 12px;">
+            <input type="file" id="std-pdf-file" accept=".pdf,application/pdf" hidden />
+            <span class="dropzone-title">클릭하여 PDF 파일 선택 (.pdf)</span>
+            <span class="dropzone-sub" id="std-pdf-label">선택된 PDF 없음</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="cancel-std-modal" type="button">취소</button>
+          <button class="btn btn-primary" type="submit">표준 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div class="modal-backdrop" id="pdf-preview-modal" aria-hidden="true">
+    <div class="modal modal-pdf">
+      <div class="pdf-modal-bar">
+        <div>
+          <h3 id="pdf-preview-title" style="margin:0; font-size:16px;">PDF 미리보기</h3>
+          <div id="pdf-preview-sub" class="ticket-sub"></div>
+        </div>
+        <div class="pdf-modal-actions">
+          <a class="btn btn-secondary btn-sm" id="pdf-open-tab" target="_blank" rel="noopener">새 탭에서 열기</a>
+          <a class="btn btn-ghost btn-sm" id="pdf-download-link" download>다운로드</a>
+          <button class="icon-btn" id="close-pdf-modal" type="button" aria-label="닫기">&times;</button>
+        </div>
+      </div>
+      <iframe id="pdf-preview-frame" class="pdf-iframe" title="PDF 미리보기"></iframe>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+(() => {
+  const STORAGE_KEY = "mb_mold_help_local_v4";
+  const SESSION_USER_KEY = "mb_mold_help_session_user_v4";
+  const LANG_KEY = "mb_mold_help_lang";
+
+  let currentLang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "ko";
+  let activeViewName = "submit";
+
+  const I18N = {
+    ko: {
+      loginSub: "권한별 로그인 후 맞춤 화면으로 이동합니다",
+      orgLabel: "소속",
+      orgPlaceholder: "소속을 선택해 주세요",
+      optgroupPartner: "1. 외부 업체",
+      optgroupHtt: "2. Hankook tire & technology 소속",
+      pwLabel: "PW",
+      pwPlaceholder: "비밀번호 입력",
+      loginBtn: "로그인",
+      demoDivider: "권한별 빠른 테스트 로그인 (개발용)",
+      demoAdmin: "전체 관리자",
+      demoInternal: "Q&A 검색 + 문의",
+      demoPartnerTitle: "외부 업체",
+      demoPartnerSub: "HPW Q&A",
+      brandSub: "Mold & Container 통합 창구",
+      navPortal: "포털 메뉴",
+      navQna: "사내 Q&A 이력 검색",
+      navSubmit: "문의 등록",
+      navAdmin: "Mold 팀 관리자",
+      navBoard: "통합 문의 현황",
+      navKeywords: "키워드 · 이메일 설정",
+      shareTitle: "부서·협력사 공유 링크",
+      shareDesc: "사내 AX팀 배포 후 아래 주소로 각 부서·협력사에 공유할 수 있습니다.",
+      copyLink: "링크 복사하기",
+      copyPortalUrl: "포털 주소 복사",
+      logoutBtn: "로그아웃 / 권한 전환",
+      receiptTitle: "문의가 정상적으로 접수되었습니다!",
+      receiptBtn: "내 문의 바로 조회",
+      submitCardTitle: "신규 문의 작성",
+      submitCardDesc: "금형 제작처(협력사) 및 유관 부서에서 Mold · Container 문의를 통합 접수합니다.",
+      autoAssignBadge: "자동 담당자 배정",
+      catLabel: "문의 구분",
+      catDrawing: "도면문의",
+      catDelivery: "납기",
+      catInspection: "검사",
+      catOther: "기타",
+      deptLabel: "요청 소속 / 제작처",
+      codeLabel: "관련 도번",
+      codePh: "예: RTV-261111",
+      requesterLabel: "요청자 성명",
+      contactLabel: "회신 이메일",
+      titleLabel: "문의 제목",
+      titlePh: "예: MLD-2026-042 도면 치수 및 납기 일정 확인 요청",
+      contentLabel: "상세 문의 내용",
+      contentPh: "문제 현상, 도면 리비전, 요청 일정 등을 구체적으로 입력해 주세요.\n(문의 구분 및 내용에 등록된 키워드가 포함되면 담당자가 자동 매칭됩니다.)",
+      attachLabel: "도면 / 사진 첨부 (선택)",
+      dropzoneTitle: "클릭하여 도면(PDF/STEP) 또는 불량 사진 첨부",
+      noFile: "선택된 파일 없음",
+      fillSample: "샘플 문의 자동 입력",
+      submitBtn: "문의 등록 및 담당자 알림 발송",
+      routingTitle: "실시간 키워드 자동 매칭",
+      routingDesc: "문의 구분·제목·내용에 포함된 키워드를 감지해 알림 수신 담당자를 미리 보여줍니다.",
+      detectedKw: "감지된 키워드",
+      detectedKwEmpty: "문의 내용을 입력하면 키워드가 자동 감지됩니다.",
+      autoNotifyTarget: "자동 이메일 알림 수신 예정 (M&B팀)",
+      noMatchFallback: "매칭된 키워드가 없으면 M&B 공통 접수함으로 전달됩니다.",
+      quickKwTitle: "자주 사용되는 키워드",
+      quickKwDesc: "클릭하면 문의 내용에 빠르게 추가됩니다.",
+      partnerBannerDesc: "보안을 위해 로그인하신 업체에서 접수한 문의와 M&B팀 답변 내용만 표시됩니다.",
+      newInquiryBtn: "+ 새 문의 등록",
+      qnaCardTitle: "사내 Mold · Container Q&A 이력 검색",
+      qnaCardDesc: "이전 문의 내용과 M&B팀 답변 이력을 먼저 검색해 보시고, 해결되지 않는 건은 새 문의를 등록해 주세요.",
+      qnaSearchPh: "키워드, 금형코드, 제목, 답변 내용 검색 (예: 수축, Bead Ring, 납기)...",
+      allCategories: "전체 구분",
+      allStatuses: "전체 상태",
+      allAssignees: "전체 담당자",
+      stPending: "접수대기",
+      stProgress: "처리중",
+      stDone: "완료",
+      localBanner: "로컬 HTML 개발 모드: 현재 브라우저 저장소(localStorage)로 동작 중입니다. AX팀 내부 서버 배포 시 실제 DB 및 사내 메일(SMTP)과 연결됩니다.",
+      kpiTotal: "전체 문의",
+      kpiProgress: "담당자 처리 중",
+      kpiDone: "답변 완료",
+      boardSearchPh: "제목, 금형코드, 요청자, 키워드 검색...",
+      colId: "접수번호",
+      colCat: "구분",
+      colTitle: "문의 제목 / 매칭 키워드",
+      colRequester: "요청 소속 · 요청자",
+      colAssignee: "담당자",
+      colStatus: "상태",
+      colCreated: "접수일시",
+      colAction: "관리",
+      kwHeading: "M&B팀 담당자별 키워드 · 이메일 알림 설정",
+      kwDesc: "각 담당자의 회사 이메일과 전담 키워드를 등록/수정/삭제할 수 있습니다. 문의 접수 시 일치하는 담당자에게 알림이 자동 매칭됩니다.",
+      addMemberBtn: "+ 담당자 추가",
+      notifTitle: "자동 이메일 발송 로그",
+      notifDesc: "키워드 매칭으로 담당자에게 전송된 알림 기록",
+      roleAdmin: "Mold & Bladder팀 (관리자)",
+      roleInternal: "HTT 타팀",
+      rolePartner: "외부 업체",
+      view_partner_title: "Q&A (외부 제작 업체)",
+      view_partner_sub: "본인 업체에서 등록한 문의와 M&B팀의 공식 답변 내용만 안전하게 모아 보여줍니다.",
+      view_qna_title: "사내 Q&A 이력 검색",
+      view_qna_sub: "이전 Mold · Container 문의와 M&B팀 답변 이력을 검색해 빠르게 참고하고 필요 시 새 문의를 등록하세요.",
+      view_submit_title: "Mold · Container 문의 등록",
+      view_submit_sub: "문의 내용을 작성하면 등록된 키워드를 분석해 M&B팀 담당자 이메일로 자동 알림이 발송됩니다.",
+      view_board_title: "통합 문의 현황 (Mold 팀 관리자)",
+      view_board_sub: "외부 제작처 및 사내 부서에서 접수된 모든 문의를 확인하고 상태 변경 및 답변을 처리합니다.",
+      view_keywords_title: "키워드 · 이메일 알림 설정 (Mold 팀 관리자)",
+      view_keywords_sub: "M&B팀 담당자별 전담 키워드와 알림 수신 회사 이메일을 등록·삭제·관리합니다.",
+      deleteBtn: "삭제",
+      org_hpw: "Hankook precision works",
+      org_seyoung: "세영 TMS",
+      org_daekwang: "대광기업",
+      org_shinwoo: "신우금형",
+      org_hyewon: "혜원",
+      org_stech: "에스텍",
+      org_dynamic: "다이나믹 디자인",
+      org_mb: "Mold & Bladder팀",
+      org_htt: "HTT 타팀",
+      navInspection: "검사",
+      navStandards: "Mold 사내 표준",
+      view_inspection_title: "검사 관리 (Mold 팀)",
+      view_inspection_sub: "금형 · Container · Bead Ring · AVH 입고 및 치수 검사 이력을 관리합니다.",
+      view_standards_title: "Mold 사내 표준 (Mold 팀)",
+      view_standards_sub: "M&B팀 내부 설계·공차·제작 표준 문서를 통합 보관하고 검색합니다.",
+      inspTotal: "전체 검사 이력",
+      inspWait: "검사 대기",
+      inspPass: "합격 (OK)",
+      inspFail: "부적합 / 재검 (NG)",
+      inspSearchPh: "금형코드, 제작처, 검사 항목 검색...",
+      inspAllResult: "전체 판정",
+      inspResWait: "대기",
+      inspResPass: "합격(OK)",
+      inspResFail: "부적합(NG)",
+      addInspBtn: "+ 검사 등록",
+      addInspTitle: "검사 이력 등록",
+      inspColCode: "금형 / 품목 코드",
+      inspColMaker: "제작처",
+      inspColType: "검사 유형",
+      inspColNote: "주요 측정 / 특이사항",
+      inspColResult: "판정",
+      inspColDate: "검사일",
+      stdHeading: "Mold · Container 사내 표준 문서함",
+      stdDesc: "설계 기준, 공차 표준, 제작 가이드, 검사 체크리스트 등 M&B팀 내부 표준 문서를 관리합니다.",
+      addStdBtn: "+ 표준 문서 등록",
+      addStdTitle: "Mold 사내 표준 문서 등록",
+      stdSearchPh: "문서번호, 표준명, 키워드 검색...",
+      stdAllCat: "전체 표준 분류",
+    },
+    en: {
+      loginSub: "Sign in by organization to access your workspace",
+      orgLabel: "Organization",
+      orgPlaceholder: "Select your organization",
+      optgroupPartner: "1. External Partner",
+      optgroupHtt: "2. Hankook Tire & Technology",
+      pwLabel: "PW",
+      pwPlaceholder: "Enter password",
+      loginBtn: "Sign In",
+      demoDivider: "Quick Test Login (Dev)",
+      demoAdmin: "Full Admin",
+      demoInternal: "Q&A Search + Submit",
+      demoPartnerTitle: "External Partner",
+      demoPartnerSub: "HPW Q&A",
+      brandSub: "Mold & Container Help Desk",
+      navPortal: "Portal Menu",
+      navQna: "Internal Q&A Archive",
+      navSubmit: "Submit Inquiry",
+      navAdmin: "Mold Team Admin",
+      navBoard: "Inquiry Board",
+      navKeywords: "Keywords & Email",
+      shareTitle: "Share Portal Link",
+      shareDesc: "Share this portal URL with plants, departments, and partners after deployment.",
+      copyLink: "Copy Link",
+      copyPortalUrl: "Copy Portal URL",
+      logoutBtn: "Logout / Switch Role",
+      receiptTitle: "Your inquiry has been submitted!",
+      receiptBtn: "View My Inquiry",
+      submitCardTitle: "Submit New Inquiry",
+      submitCardDesc: "Submit Mold & Container inquiries from partners, plants, and internal teams.",
+      autoAssignBadge: "Auto Routing",
+      catLabel: "Category",
+      catDrawing: "Drawing Inquiry",
+      catDelivery: "Delivery",
+      catInspection: "Inspection",
+      catOther: "Other",
+      deptLabel: "Organization / Partner",
+      codeLabel: "Related Drawing No.",
+      codePh: "e.g. RTV-261111",
+      requesterLabel: "Requester Name",
+      contactLabel: "Reply Email",
+      titleLabel: "Subject",
+      titlePh: "e.g. MLD-2026-042 drawing dimension & delivery confirmation",
+      contentLabel: "Inquiry Details",
+      contentPh: "Please describe the issue, drawing revision, and target schedule.\n(Keywords in category/content automatically notify assigned M&B engineers.)",
+      attachLabel: "Attachments (Drawings / Photos, Optional)",
+      dropzoneTitle: "Click to attach drawings (PDF/STEP) or photos",
+      noFile: "No file selected",
+      fillSample: "Fill Sample Inquiry",
+      submitBtn: "Submit Inquiry & Notify Team",
+      routingTitle: "Live Keyword Auto-Matching",
+      routingDesc: "Detects keywords in real time to preview assigned M&B team recipients.",
+      detectedKw: "Detected Keywords",
+      detectedKwEmpty: "Start typing to detect registered keywords.",
+      autoNotifyTarget: "Auto Email Notification Recipients (M&B)",
+      noMatchFallback: "If no keywords match, the inquiry routes to the M&B shared inbox.",
+      quickKwTitle: "Frequently Used Keywords",
+      quickKwDesc: "Click a tag to insert it into your inquiry.",
+      partnerBannerDesc: "For security, only inquiries submitted by your organization and M&B replies are shown.",
+      newInquiryBtn: "+ New Inquiry",
+      qnaCardTitle: "Internal Mold · Container Q&A Archive",
+      qnaCardDesc: "Search past inquiries and M&B answers first before submitting a new inquiry.",
+      qnaSearchPh: "Search keywords, mold code, subject, or answer...",
+      allCategories: "All Categories",
+      allStatuses: "All Statuses",
+      allAssignees: "All Assignees",
+      stPending: "Pending",
+      stProgress: "In Progress",
+      stDone: "Completed",
+      localBanner: "Local HTML Mode: Data is stored in your browser (localStorage). After AX Team internal deployment, it connects to company DB & SMTP.",
+      kpiTotal: "Total Inquiries",
+      kpiProgress: "In Progress",
+      kpiDone: "Completed",
+      boardSearchPh: "Search subject, mold code, requester, keyword...",
+      colId: "Ticket ID",
+      colCat: "Category",
+      colTitle: "Subject / Matched Keywords",
+      colRequester: "Org · Requester",
+      colAssignee: "Assigned M&B",
+      colStatus: "Status",
+      colCreated: "Created",
+      colAction: "Action",
+      kwHeading: "M&B Team Keyword & Email Routing Rules",
+      kwDesc: "Manage each engineer's email and keywords. Matching inquiries trigger automatic email notifications.",
+      addMemberBtn: "+ Add Engineer",
+      notifTitle: "Auto Email Notification Log",
+      notifDesc: "History of automatic notifications triggered by keyword matching",
+      roleAdmin: "Mold & Bladder Team (Admin)",
+      roleInternal: "HTT Internal Team",
+      rolePartner: "External Partner",
+      view_partner_title: "Q&A (External Partner)",
+      view_partner_sub: "View inquiries submitted by your organization and official M&B team responses.",
+      view_qna_title: "Internal Q&A Archive",
+      view_qna_sub: "Search previous Mold & Container Q&As before submitting a new inquiry.",
+      view_submit_title: "Submit Mold · Container Inquiry",
+      view_submit_sub: "Submitted inquiries are automatically matched by keywords to notify M&B engineers.",
+      view_board_title: "Unified Inquiry Board (Mold Team Admin)",
+      view_board_sub: "Review all inquiries from external partners and internal teams, update status, and reply.",
+      view_keywords_title: "Keyword & Email Routing (Mold Team Admin)",
+      view_keywords_sub: "Register, edit, or remove M&B engineers and their routing keywords.",
+      deleteBtn: "Delete",
+      org_hpw: "Hankook Precision Works",
+      org_seyoung: "Seyoung TMS",
+      org_daekwang: "Daekwang Enterprise",
+      org_shinwoo: "Shinwoo Mold",
+      org_hyewon: "Hyewon",
+      org_stech: "S-Tech",
+      org_dynamic: "Dynamic Design",
+      org_mb: "Mold & Bladder Team",
+      org_htt: "HTT Other Teams",
+      navInspection: "Inspection",
+      navStandards: "Mold Standards",
+      view_inspection_title: "Inspection Management (Mold Team)",
+      view_inspection_sub: "Track incoming, CMM dimension, and assembly inspections for Mold, Container, Bead Ring, and AVH.",
+      view_standards_title: "Mold Internal Standards (Mold Team)",
+      view_standards_sub: "Manage and search M&B internal design, tolerance, and manufacturing standard documents.",
+      inspTotal: "Total Inspections",
+      inspWait: "Pending",
+      inspPass: "Pass (OK)",
+      inspFail: "Fail / Re-check (NG)",
+      inspSearchPh: "Search mold code, partner, inspection note...",
+      inspAllResult: "All Results",
+      inspResWait: "Pending",
+      inspResPass: "Pass (OK)",
+      inspResFail: "Fail (NG)",
+      addInspBtn: "+ Add Inspection",
+      addInspTitle: "Register Inspection Record",
+      inspColCode: "Mold / Item Code",
+      inspColMaker: "Partner",
+      inspColType: "Inspection Type",
+      inspColNote: "Measurement / Notes",
+      inspColResult: "Result",
+      inspColDate: "Date",
+      stdHeading: "Mold · Container Internal Standards",
+      stdDesc: "Central repository for M&B design standards, tolerance specs, and inspection checklists.",
+      addStdBtn: "+ Add Standard",
+      addStdTitle: "Register Mold Standard Document",
+      stdSearchPh: "Search doc no., title, or keywords...",
+      stdAllCat: "All Categories",
+    },
+  };
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ko[key] || key;
+  }
+
+  function translateStatus(status) {
+    if (status === "접수대기") return t("stPending");
+    if (status === "처리중") return t("stProgress");
+    if (status === "완료") return t("stDone");
+    return status;
+  }
+
+  function translateCategory(cat) {
+    if (cat === "도면문의") return t("catDrawing");
+    if (cat === "납기") return t("catDelivery");
+    if (cat === "검사") return t("catInspection");
+    if (cat === "기타") return t("catOther");
+    return cat;
+  }
+
+  const ORG_I18N_KEY = {
+    "Hankook precision works": "org_hpw",
+    "세영 TMS": "org_seyoung",
+    "대광기업": "org_daekwang",
+    "신우금형": "org_shinwoo",
+    "혜원": "org_hyewon",
+    "에스텍": "org_stech",
+    "다이나믹 디자인": "org_dynamic",
+    "Mold & Bladder팀": "org_mb",
+    "HTT 타팀": "org_htt",
+  };
+
+  function translateOrg(org) {
+    return ORG_I18N_KEY[org] ? t(ORG_I18N_KEY[org]) : org;
+  }
+
+  function getRoleLabel(role) {
+    if (role === "mold_team") return t("roleAdmin");
+    if (role === "internal") return t("roleInternal");
+    return t("rolePartner");
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang === "en" ? "en" : "ko";
+    localStorage.setItem(LANG_KEY, currentLang);
+    document.documentElement.lang = currentLang;
+
+    document.querySelectorAll("[data-lang-switch]").forEach((sel) => {
+      sel.value = currentLang;
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.dataset.i18n;
+      if (key) el.textContent = t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.dataset.i18nPlaceholder;
+      if (key) el.placeholder = t(key);
+    });
+
+    ["login-optgroup-partner", "form-optgroup-partner"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.label = t("optgroupPartner");
+    });
+    ["login-optgroup-htt", "form-optgroup-htt"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.label = t("optgroupHtt");
+    });
+
+    if (currentUser) {
+      const info = ROLE_INFO[currentUser.role];
+      document.getElementById("current-user-pill").innerHTML = `
+        <span class="badge ${info.badgeClass}">${escapeHtml(getRoleLabel(currentUser.role))}</span>
+        <span>${escapeHtml(translateOrg(currentUser.org))}</span>
+      `;
+      updateViewHeader(activeViewName);
+      renderAll();
+    }
+  }
+
+  function updateViewHeader(viewName) {
+    const titleKey = `view_${viewName}_title`;
+    const subKey = `view_${viewName}_sub`;
+    if (I18N.ko[titleKey]) {
+      document.getElementById("page-title").textContent = t(titleKey);
+      document.getElementById("page-subtitle").textContent = t(subKey);
+    }
+  }
+
+  const ROLE_INFO = {
+    mold_team: {
+      label: "Mold & Bladder팀 (관리자)",
+      badgeClass: "badge-blue",
+      defaultView: "board",
+    },
+    internal: {
+      label: "HTT 타팀",
+      badgeClass: "badge-teal",
+      defaultView: "qna",
+    },
+    partner: {
+      label: "외부 업체",
+      badgeClass: "badge-amber",
+      defaultView: "partner",
+    },
+  };
+
+  const ORG_ACCOUNTS = [
+    // 1. 외부 업체
+    { org: "Hankook precision works", group: "외부 업체", role: "partner", password: "123" },
+    { org: "세영 TMS", group: "외부 업체", role: "partner", password: "123" },
+    { org: "대광기업", group: "외부 업체", role: "partner", password: "123" },
+    { org: "신우금형", group: "외부 업체", role: "partner", password: "123" },
+    { org: "혜원", group: "외부 업체", role: "partner", password: "123" },
+    { org: "에스텍", group: "외부 업체", role: "partner", password: "123" },
+    { org: "다이나믹 디자인", group: "외부 업체", role: "partner", password: "123" },
+    // 2. Hankook tire & technology 소속
+    { org: "Mold & Bladder팀", group: "Hankook tire & technology", role: "mold_team", password: "123" },
+    { org: "HTT 타팀", group: "Hankook tire & technology", role: "internal", password: "123" },
+  ];
+
+  const VIEW_META = {
+    partner: {
+      title: "Q&A (외부 제작 업체)",
+      subtitle:
+        "본인 업체에서 등록한 문의와 M&B팀의 공식 답변 내용만 안전하게 모아 보여줍니다.",
+    },
+    qna: {
+      title: "사내 Q&A 이력 검색",
+      subtitle:
+        "이전 Mold · Container 문의와 M&B팀 답변 이력을 검색해 빠르게 참고하고 필요 시 새 문의를 등록하세요.",
+    },
+    submit: {
+      title: "Mold · Container 문의 등록",
+      subtitle:
+        "문의 내용을 작성하면 등록된 키워드를 분석해 M&B팀 담당자 이메일로 자동 알림이 발송됩니다.",
+    },
+    board: {
+      title: "통합 문의 현황 (Mold 팀 관리자)",
+      subtitle:
+        "외부 제작처 및 사내 부서에서 접수된 모든 문의를 확인하고 상태 변경 및 답변을 처리합니다.",
+    },
+    keywords: {
+      title: "키워드 · 이메일 알림 설정 (Mold 팀 관리자)",
+      subtitle:
+        "M&B팀 담당자별 전담 키워드와 알림 수신 회사 이메일을 등록·삭제·관리합니다.",
+    },
+  };
+
+  const DEFAULT_DATA = {
+    seq: 3,
+    members: [
+      {
+        id: "m1",
+        name: "김태훈 책임",
+        role: "Mold · Bead Ring 구조 설계",
+        email: "th.kim@company.com",
+        keywords: ["Mold", "Bead Ring", "파팅라인", "게이트", "도면", "도면문의"],
+        emailEnabled: true,
+      },
+      {
+        id: "m2",
+        name: "이서연 선임",
+        role: "AVH · 시사출(T0/T1)",
+        email: "sy.lee@company.com",
+        keywords: ["AVH", "수축", "T0", "T1", "시사출", "미성형"],
+        emailEnabled: true,
+      },
+      {
+        id: "m3",
+        name: "박준호 책임",
+        role: "Container · 트레이",
+        email: "jh.park@company.com",
+        keywords: ["Container", "CTR", "컨테이너", "트레이", "적재", "포장"],
+        emailEnabled: true,
+      },
+      {
+        id: "m4",
+        name: "최유진 선임",
+        role: "검사 · 치수 · 납기 일정",
+        email: "yj.choi@company.com",
+        keywords: ["검사", "치수", "공차", "납기", "일정", "CMM"],
+        emailEnabled: true,
+      },
+    ],
+    tickets: [
+      {
+        id: "MB-2026-003",
+        category: "Mold",
+        priority: "긴급",
+        dept: "Hankook precision works",
+        code: "MLD-2026-041",
+        requester: "정우성 차장",
+        contact: "ws.jung@hpw.co.kr",
+        title: "T0 시사출 후 게이트 주변 수축 및 파팅라인 단차 확인 요청",
+        content:
+          "금일 오전 T0 시사출 진행 결과, 게이트 주변 수축 현상 및 파팅라인 단차(0.08mm)가 확인되었습니다.\n수정 방향 검토 및 금주 내 피드백 부탁드립니다.",
+        files: ["T0_측정사진.jpg", "MLD-2026-041_Rev3.pdf"],
+        matchedKeywords: ["Mold", "T0", "시사출", "게이트", "수축", "파팅라인"],
+        assignees: ["김태훈 책임", "이서연 선임"],
+        status: "처리중",
+        createdAt: "2026-11-19 10:25",
+        replies: [
+          {
+            author: "김태훈 책임 (M&B팀)",
+            time: "2026-11-19 11:02",
+            text: "도면 및 사진 확인했습니다. 파팅라인 단차 0.08mm 구간은 Rev.3 도면 기준 보정 진행 요청드리며, 14시 화상 미팅에서 세부 수정안 공유드리겠습니다.",
+          },
+        ],
+      },
+      {
+        id: "MB-2026-002",
+        category: "Container",
+        priority: "높음",
+        dept: "세영 TMS",
+        code: "CNT-2026-118",
+        requester: "한지민 대리",
+        contact: "jm.han@seyoungtms.co.kr",
+        title: "신규 자동화 라인용 Container 트레이 적재 치수 간섭 문의",
+        content:
+          "자동 적재 설비 투입 테스트 중 Container 트레이 외곽 공차 이슈로 가이드 간섭이 발생합니다.\n트레이 도면 치수 재확인 요청드립니다.",
+        files: ["Container_트레이_간섭부.png"],
+        matchedKeywords: ["Container", "트레이", "적재", "치수", "공차", "도면"],
+        assignees: ["박준호 책임", "최유진 선임", "김태훈 책임"],
+        status: "접수대기",
+        createdAt: "2026-11-19 09:40",
+        replies: [],
+      },
+      {
+        id: "MB-2026-001",
+        category: "납기",
+        priority: "일반",
+        dept: "HTT 타팀",
+        code: "MLD-2026-039",
+        requester: "오현우 책임",
+        contact: "hw.oh@hankookn.com",
+        title: "T1 샘플 CMM 검사성적서 및 양산 납기 일정 공유 요청",
+        content:
+          "고객사 보고용으로 T1 샘플 CMM 검사성적서와 최종 금형 납기 일정을 확인하고자 합니다.",
+        files: [],
+        matchedKeywords: ["납기", "T1", "CMM", "검사", "일정"],
+        assignees: ["이서연 선임", "최유진 선임"],
+        status: "완료",
+        createdAt: "2026-11-18 16:15",
+        replies: [
+          {
+            author: "최유진 선임 (M&B팀)",
+            time: "2026-11-18 17:10",
+            text: "CMM 성적서 및 11/28 납기 확정 일정표 공유 완료했습니다. 추가 수정사항 발생 시 본 포털로 회신 부탁드립니다.",
+          },
+        ],
+      },
+    ],
+    notifications: [
+      {
+        id: "n2",
+        ticketId: "MB-2026-003",
+        recipients: ["김태훈 책임 (th.kim@company.com)", "이서연 선임 (sy.lee@company.com)"],
+        keywords: ["Mold", "T0", "시사출", "게이트", "수축", "파팅라인"],
+        deliveryStatus: "로컬 HTML 시뮬레이션",
+        time: "2026-11-19 10:25",
+      },
+    ],
+    inspections: [
+      {
+        id: "insp1",
+        code: "MLD-2026-041",
+        category: "Mold",
+        maker: "Hankook precision works",
+        type: "CMM 3차원 측정",
+        note: "파팅라인 단차 0.08mm 측정됨 → Rev.3 기준 보정 후 재검 예정",
+        result: "부적합",
+        date: "2026-11-26",
+      },
+      {
+        id: "insp2",
+        code: "CNT-2026-118",
+        category: "Container",
+        maker: "세영 TMS",
+        type: "조립 / 간섭 검사",
+        note: "세그먼트 슬라이드 유격 및 가이드 간섭 전수 확인 완료",
+        result: "합격",
+        date: "2026-11-25",
+      },
+      {
+        id: "insp3",
+        code: "BR-2026-055",
+        category: "Bead Ring",
+        maker: "대광기업",
+        type: "입고 최종 검사",
+        note: "내경 진원도 및 표면 조도 측정 대기 중",
+        result: "대기",
+        date: "2026-11-27",
+      },
+    ],
+    standards: [
+      {
+        id: "std1",
+        docNo: "STD-MLD-001",
+        rev: "Rev.4",
+        category: "Mold 설계 표준",
+        title: "타이어 몰드 파팅라인 및 벤트홀 설계 표준",
+        summary: "세그먼트 접합부 최대 허용 단차(0.03mm 이하) 및 스프링 벤트홀 배치 간격 기준",
+        owner: "Mold & Bladder팀",
+        updatedAt: "2026-10-15",
+      },
+      {
+        id: "std2",
+        docNo: "STD-CNT-002",
+        rev: "Rev.2",
+        category: "Container 표준",
+        title: "Container 슬라이드 가이드 공차 및 열팽창 보정 기준",
+        summary: "가류 온도 조건(170℃) 기준 슬라이드 클리어런스 및 마모판 교체 주기 표준",
+        owner: "Mold & Bladder팀",
+        updatedAt: "2026-11-02",
+      },
+      {
+        id: "std3",
+        docNo: "STD-INS-003",
+        rev: "Rev.3",
+        category: "검사 · 공차 기준",
+        title: "협력사 입고 전 CMM 3차원 측정 성적서 제출 가이드",
+        summary: "Mold / Bead Ring / AVH 핵심 관리 치수(CTQ) 12개 항목 및 판정 기준표",
+        owner: "Mold & Bladder팀",
+        updatedAt: "2026-11-18",
+      },
+    ],
+  };
+
+  let data = loadData();
+  let currentUser = loadSessionUser();
+  let selectedLoginRole = "mold_team";
+  let activeTicketId = null;
+
+  function loadData() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.tickets)) {
+          const membersList = Array.isArray(parsed.members) ? parsed.members : DEFAULT_DATA.members;
+          parsed.tickets.forEach((t) => {
+            if (t.status === "접수") t.status = "접수대기";
+            const mbReplies = (t.replies || []).filter((r) => r.type !== "followup");
+            const lastReply = mbReplies[mbReplies.length - 1];
+            if (lastReply) {
+              const matched = membersList.find(
+                (m) =>
+                  (lastReply.authorId && m.id === lastReply.authorId) ||
+                  (lastReply.authorEmail && m.email === lastReply.authorEmail) ||
+                  (lastReply.author && lastReply.author.includes(m.name))
+              );
+              if (matched) t.assignees = [matched.name];
+            }
+          });
+        }
+        if (!Array.isArray(parsed.inspections)) {
+          parsed.inspections = structuredClone(DEFAULT_DATA.inspections);
+        }
+        if (!Array.isArray(parsed.standards)) {
+          parsed.standards = structuredClone(DEFAULT_DATA.standards);
+        }
+        return parsed;
+      }
+    } catch {
+      // Fallback to default seed data
+    }
+    return structuredClone(DEFAULT_DATA);
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function loadSessionUser() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_USER_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // Ignore
+    }
+    return null;
+  }
+
+  function saveSessionUser(user) {
+    currentUser = user;
+    try {
+      if (user) {
+        sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+      } else {
+        sessionStorage.removeItem(SESSION_USER_KEY);
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatNow() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
+      d.getHours()
+    )}:${pad(d.getMinutes())}`;
+  }
+
+  function showToast(message) {
+    const container = document.getElementById("toast-container");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 0.25s ease";
+      setTimeout(() => el.remove(), 260);
+    }, 3600);
+  }
+
+  function badgeClassForStatus(status) {
+    if (status === "접수대기") return "badge-blue";
+    if (status === "처리중") return "badge-amber";
+    return "badge-emerald";
+  }
+
+  function badgeClassForPriority(priority) {
+    if (priority === "긴급") return "badge-rose";
+    if (priority === "높음") return "badge-amber";
+    return "badge-slate";
+  }
+
+  function badgeClassForCategory(category) {
+    if (category === "Mold" || category === "도면문의") return "badge-blue";
+    if (category === "Container" || category === "Bead Ring") return "badge-teal";
+    if (category === "AVH" || category === "납기") return "badge-amber";
+    if (category === "검사") return "badge-emerald";
+    return "badge-slate";
+  }
+
+  // --- Keyword Matching ---
+  function matchMembers(text) {
+    const lower = (text || "").toLowerCase();
+    const keywordSet = new Set();
+    const matched = [];
+
+    for (const member of data.members) {
+      const hits = (member.keywords || []).filter(
+        (kw) => kw.trim() && lower.includes(kw.toLowerCase())
+      );
+      if (hits.length > 0) {
+        hits.forEach((h) => keywordSet.add(h));
+        matched.push({ member, hits });
+      }
+    }
+
+    return {
+      keywords: Array.from(keywordSet),
+      matched,
+    };
+  }
+
+  // --- Login Gate & Role Visibility ---
+  function applyRoleAndEnter(user) {
+    saveSessionUser(user);
+    const authScreen = document.getElementById("auth-screen");
+    const appShell = document.getElementById("app-shell");
+
+    if (!user) {
+      authScreen.hidden = false;
+      appShell.hidden = true;
+      closeDrawers();
+      return;
+    }
+
+    authScreen.hidden = true;
+    appShell.hidden = false;
+
+    const info = ROLE_INFO[user.role];
+    document.getElementById("current-user-pill").innerHTML = `
+      <span class="badge ${info.badgeClass}">${escapeHtml(getRoleLabel(user.role))}</span>
+      <span>${escapeHtml(user.org)}</span>
+    `;
+
+    // Show/hide elements based on data-roles
+    document.querySelectorAll("[data-roles]").forEach((el) => {
+      const allowed = el.dataset.roles.split(",").map((s) => s.trim());
+      el.hidden = !allowed.includes(user.role);
+    });
+
+    // Pre-fill organization on Inquiry Submit form
+    prefillUserOnForm(user);
+
+    renderAll();
+    switchView(info.defaultView);
+  }
+
+  function prefillUserOnForm(user) {
+    if (!user) return;
+    const deptSelect = document.getElementById("inq-dept");
+    if (user.org && Array.from(deptSelect.options).some((o) => o.value === user.org)) {
+      deptSelect.value = user.org;
+    }
+    deptSelect.disabled = user.role === "partner";
+  }
+
+  // --- Navigation ---
+  function switchView(viewName) {
+    if (!currentUser) return;
+    const navBtn = document.querySelector(`.nav-item[data-view="${viewName}"]`);
+    if (navBtn && navBtn.hidden) return;
+    activeViewName = viewName;
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+    document.querySelectorAll(".view").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === `view-${viewName}`);
+    });
+    updateViewHeader(viewName);
+  }
+
+  function getResponderTargets(ticket) {
+    const mbReplies = (ticket.replies || []).filter((r) => r.type !== "followup");
+    const lastMbReply = mbReplies[mbReplies.length - 1];
+    const targets = [];
+
+    if (lastMbReply) {
+      const matchedMember = data.members.find(
+        (m) =>
+          (lastMbReply.authorId && m.id === lastMbReply.authorId) ||
+          (lastMbReply.authorEmail && m.email === lastMbReply.authorEmail) ||
+          (lastMbReply.author && lastMbReply.author.includes(m.name))
+      );
+      if (matchedMember) {
+        targets.push(`${matchedMember.name} (${matchedMember.email})`);
+      } else if (lastMbReply.author) {
+        targets.push(lastMbReply.author);
+      }
+    }
+
+    if (targets.length === 0 && (ticket.assignees || []).length > 0) {
+      ticket.assignees.forEach((name) => {
+        const m = data.members.find((x) => x.name === name);
+        targets.push(m ? `${m.name} (${m.email})` : name);
+      });
+    }
+
+    return targets.length > 0 ? targets : ["Mold & Bladder팀 공통 접수함"];
+  }
+
+  function renderThreadHtml(ticket) {
+    if (!(ticket.replies || []).length) return "";
+    return ticket.replies
+      .map((r) => {
+        if (r.type === "followup") {
+          return `
+            <div class="qna-followup-box">
+              <div class="qna-followup-label">추가 문의 · ${escapeHtml(r.author)} (${escapeHtml(r.time)})</div>
+              <div style="white-space:pre-wrap;">${escapeHtml(r.text)}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="qna-answer-box">
+            <div class="qna-answer-label">M&amp;B팀 공식 답변 · ${escapeHtml(r.author)} (${escapeHtml(r.time)})</div>
+            <div style="white-space:pre-wrap;">${escapeHtml(r.text)}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderFollowupFormHtml(ticket) {
+    const hasMbAnswer = (ticket.replies || []).some((r) => r.type !== "followup");
+    if (!hasMbAnswer) return "";
+    const targets = getResponderTargets(ticket).join(", ");
+    const ph =
+      currentLang === "en"
+        ? "Enter follow-up question on this ticket..."
+        : "같은 안건에 대한 추가 문의 내용을 입력하세요...";
+    const btnText = currentLang === "en" ? "Send Follow-up" : "추가 문의 등록";
+    const hintText =
+      currentLang === "en"
+        ? `Auto-notifies responder: ${targets}`
+        : `등록 시 답변 담당자(${targets})에게 자동 알림이 발송됩니다.`;
+
+    return `
+      <form class="followup-form" data-followup-form="${escapeHtml(ticket.id)}">
+        <div class="followup-hint">↳ ${escapeHtml(hintText)}</div>
+        <div class="followup-form-row">
+          <textarea rows="2" placeholder="${escapeHtml(ph)}" required></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">${escapeHtml(btnText)}</button>
+        </div>
+      </form>
+    `;
+  }
+
+  // --- Render: Partner Answer Banner (Own Organization Inquiries ONLY) ---
+  function renderPartnerView() {
+    if (!currentUser || currentUser.role !== "partner") return;
+
+    document.getElementById("partner-banner-heading").textContent =
+      `${translateOrg(currentUser.org)} Q&A`;
+
+    const allMyTickets = data.tickets.filter(
+      (ticket) => ticket.dept === currentUser.org
+    );
+
+    const search = (document.getElementById("partner-search").value || "").trim().toLowerCase();
+    const cat = document.getElementById("partner-filter-cat").value;
+    const status = document.getElementById("partner-filter-status").value;
+
+    const myTickets = allMyTickets.filter((ticket) => {
+      if (cat !== "ALL" && ticket.category !== cat) return false;
+      if (status !== "ALL" && ticket.status !== status) return false;
+      if (search) {
+        const replyText = (ticket.replies || []).map((r) => r.text).join(" ");
+        const hay = [
+          ticket.id,
+          ticket.code,
+          ticket.title,
+          ticket.content,
+          ticket.category,
+          ticket.requester,
+          ...(ticket.matchedKeywords || []),
+          replyText,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const container = document.getElementById("partner-answer-list");
+    if (allMyTickets.length === 0) {
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding: 40px;">
+          <p style="margin:0 0 12px; color: var(--text-muted);">아직 등록하신 문의가 없습니다.</p>
+          <button type="button" class="btn btn-primary" onclick="document.querySelector('[data-view=submit]').click()">첫 문의 등록하기</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (myTickets.length === 0) {
+      const noRes =
+        currentLang === "en"
+          ? "No inquiries match your search keywords."
+          : "검색어에 해당하는 문의 내역이 없습니다.";
+      container.innerHTML = `<div class="card" style="text-align:center; padding: 36px; color: var(--text-muted);">${escapeHtml(noRes)}</div>`;
+      return;
+    }
+
+    container.innerHTML = myTickets
+      .map((ticket) => {
+        const threadHtml = renderThreadHtml(ticket);
+        const repliesHtml =
+          threadHtml ||
+          `<div class="qna-pending-box">M&amp;B팀 담당자(${escapeHtml(
+            (ticket.assignees || []).join(", ") || "공통 접수"
+          )})가 검토 중입니다. 답변이 등록되면 이곳에 즉시 표시됩니다.</div>`;
+
+        return `
+          <article class="partner-answer-card">
+            <div class="qna-card-header">
+              <div>
+                <div class="drawer-meta-row">
+                  <span class="ticket-id">${escapeHtml(ticket.id)}</span>
+                  <span class="badge ${badgeClassForCategory(ticket.category)}">${escapeHtml(translateCategory(ticket.category))}</span>
+                  <span class="badge ${badgeClassForStatus(ticket.status)}">${escapeHtml(translateStatus(ticket.status))}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(ticket.title)}</h3>
+              </div>
+              <span class="ticket-sub">${escapeHtml(ticket.createdAt)}</span>
+            </div>
+            <div class="qna-question">${escapeHtml(ticket.content)}</div>
+            <div class="form-stack">${repliesHtml}</div>
+            ${renderFollowupFormHtml(ticket)}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  // --- Render: Internal Q&A Archive (Developers & Other Internal Teams) ---
+  function renderQnaArchive() {
+    const search = document.getElementById("qna-search").value.trim().toLowerCase();
+    const cat = document.getElementById("qna-category").value;
+    const status = document.getElementById("qna-status").value;
+
+    const filtered = data.tickets.filter((t) => {
+      if (cat !== "ALL" && t.category !== cat) return false;
+      if (status !== "ALL" && t.status !== status) return false;
+      if (search) {
+        const replyText = (t.replies || []).map((r) => r.text).join(" ");
+        const hay = [
+          t.id,
+          t.title,
+          t.content,
+          t.code,
+          t.dept,
+          t.category,
+          ...(t.matchedKeywords || []),
+          replyText,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const list = document.getElementById("qna-list");
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="card" style="text-align:center; padding: 36px; color: var(--text-muted);">
+          검색 조건에 맞는 Q&amp;A 이력이 없습니다. 우측 상단 <strong>+ 새 문의 등록</strong>으로 문의를 남겨주세요.
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map((t) => {
+        const kwHtml = (t.matchedKeywords || [])
+          .map((k) => `<span class="chip chip-matched" style="padding:2px 7px; font-size:11px;">#${escapeHtml(k)}</span>`)
+          .join(" ");
+
+        const threadHtml = renderThreadHtml(t);
+        const repliesHtml =
+          threadHtml || '<div class="qna-pending-box">현재 M&amp;B팀 담당자가 검토 중인 문의입니다.</div>';
+        const canFollowup = currentUser && currentUser.role === "internal" && t.dept === currentUser.org;
+
+        return `
+          <article class="qna-card">
+            <div class="qna-card-header">
+              <div>
+                <div class="drawer-meta-row">
+                  <span class="ticket-id">${escapeHtml(t.id)}</span>
+                  <span class="badge ${badgeClassForCategory(t.category)}">${escapeHtml(translateCategory(t.category))}</span>
+                  <span class="badge ${badgeClassForStatus(t.status)}">${escapeHtml(translateStatus(t.status))}</span>
+                  ${t.code ? `<span class="chip">${escapeHtml(t.code)}</span>` : ""}
+                </div>
+                <h3 class="card-title">${escapeHtml(t.title)}</h3>
+                <div class="ticket-sub" style="margin-top:3px;">
+                  요청: ${escapeHtml(translateOrg(t.dept))} · ${escapeHtml(t.requester)} · ${escapeHtml(t.createdAt)}
+                </div>
+              </div>
+              <div class="chip-wrap">${kwHtml}</div>
+            </div>
+            <div class="qna-question">${escapeHtml(t.content)}</div>
+            <div class="form-stack">${repliesHtml}</div>
+            ${canFollowup ? renderFollowupFormHtml(t) : ""}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  // --- Render: Live Keyword Routing Preview ---
+  function renderLiveRouting() {
+    const category = document.getElementById("inq-category").value;
+    const title = document.getElementById("inq-title").value;
+    const content = document.getElementById("inq-content").value;
+    const { keywords, matched } = matchMembers(`${category} ${title} ${content}`);
+
+    const kwContainer = document.getElementById("live-matched-keywords");
+    if (keywords.length === 0) {
+      kwContainer.innerHTML =
+        '<span class="empty-hint">문의 내용을 입력하면 키워드가 자동 감지됩니다.</span>';
+    } else {
+      kwContainer.innerHTML = keywords
+        .map((kw) => `<span class="chip chip-matched"># ${escapeHtml(kw)}</span>`)
+        .join("");
+    }
+
+    const assigneeContainer = document.getElementById("live-matched-assignees");
+    if (matched.length === 0) {
+      assigneeContainer.innerHTML =
+        '<div class="empty-box">매칭된 키워드가 없으면 <strong>M&amp;B 공통 접수함</strong>으로 전달됩니다.</div>';
+    } else {
+      assigneeContainer.innerHTML = matched
+        .map(
+          ({ member, hits }) => `
+            <div class="assignee-preview-item">
+              <div>
+                <div class="assignee-name">${escapeHtml(member.name)}</div>
+                <div class="assignee-role">${escapeHtml(member.role)}</div>
+                <div class="assignee-channels">
+                  <span class="channel-tag">${
+                    member.emailEnabled ? "이메일 자동 발송" : "웹 접수"
+                  }</span>
+                </div>
+              </div>
+              <span class="badge badge-blue">${hits.length}개 일치</span>
+            </div>
+          `
+        )
+        .join("");
+    }
+  }
+
+  function renderQuickKeywords() {
+    const allKeywords = Array.from(
+      new Set(data.members.flatMap((m) => m.keywords || []))
+    );
+    const wrap = document.getElementById("quick-keyword-chips");
+    wrap.innerHTML = allKeywords
+      .map(
+        (kw) =>
+          `<button type="button" class="chip chip-clickable" data-quick-kw="${escapeHtml(
+            kw
+          )}">+ ${escapeHtml(kw)}</button>`
+      )
+      .join("");
+  }
+
+  // --- Render: Admin Ticket Board ---
+  function renderBoard() {
+    const total = data.tickets.length;
+    const open = data.tickets.filter((t) => t.status === "접수대기").length;
+    const progress = data.tickets.filter((t) => t.status === "처리중").length;
+    const done = data.tickets.filter((t) => t.status === "완료").length;
+
+    document.getElementById("kpi-total").textContent = total;
+    document.getElementById("kpi-open").textContent = open;
+    document.getElementById("kpi-progress").textContent = progress;
+    document.getElementById("kpi-done").textContent = done;
+    document.getElementById("nav-open-count").textContent = open + progress;
+
+    const assigneeSelect = document.getElementById("filter-assignee");
+    const currentAssignee = assigneeSelect.value || "ALL";
+    assigneeSelect.innerHTML =
+      '<option value="ALL">전체 담당자</option>' +
+      data.members
+        .map(
+          (m) =>
+            `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`
+        )
+        .join("");
+    assigneeSelect.value = currentAssignee;
+
+    const search = document.getElementById("filter-search").value.trim().toLowerCase();
+    const cat = document.getElementById("filter-category").value;
+    const status = document.getElementById("filter-status").value;
+    const assignee = assigneeSelect.value;
+
+    const filtered = data.tickets.filter((t) => {
+      if (cat !== "ALL" && t.category !== cat) return false;
+      if (status !== "ALL" && t.status !== status) return false;
+      if (assignee !== "ALL" && !(t.assignees || []).includes(assignee)) return false;
+      if (search) {
+        const hay = [
+          t.id,
+          t.title,
+          t.code,
+          t.requester,
+          t.dept,
+          ...(t.matchedKeywords || []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById("ticket-table-body");
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align:center; padding: 36px; color: var(--text-muted);">
+            조건에 맞는 문의 내역이 없습니다.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((ticket) => {
+        const kwHtml = (ticket.matchedKeywords || [])
+          .slice(0, 4)
+          .map(
+            (k) =>
+              `<span class="chip chip-matched" style="padding:2px 7px; font-size:11px;">#${escapeHtml(
+                k
+              )}</span>`
+          )
+          .join(" ");
+        const assigneesHtml =
+          ticket.assignees && ticket.assignees.length > 0
+            ? ticket.assignees.map((a) => escapeHtml(a)).join(", ")
+            : '<span style="color:var(--text-muted)">M&amp;B 공통</span>';
+
+        return `
+          <tr data-ticket-id="${escapeHtml(ticket.id)}">
+            <td><span class="ticket-id">${escapeHtml(ticket.id)}</span></td>
+            <td><span class="badge ${badgeClassForCategory(ticket.category)}">${escapeHtml(
+          translateCategory(ticket.category)
+        )}</span></td>
+            <td>
+              <div class="ticket-title-cell">${escapeHtml(ticket.title)}</div>
+              <div class="chip-wrap">${kwHtml}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(translateOrg(ticket.dept))}</div>
+              <div class="ticket-sub">${escapeHtml(ticket.requester)}</div>
+            </td>
+            <td>${assigneesHtml}</td>
+            <td><span class="badge ${badgeClassForStatus(ticket.status)}">${escapeHtml(
+          translateStatus(ticket.status)
+        )}</span></td>
+            <td class="ticket-sub">${escapeHtml(ticket.createdAt)}</td>
+            <td>
+              <button type="button" class="btn-danger-text" data-delete-ticket="${escapeHtml(
+                ticket.id
+              )}">${escapeHtml(t("deleteBtn"))}</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // --- Render: Admin Members & Keywords ---
+  function renderMembers() {
+    const grid = document.getElementById("member-cards-grid");
+    grid.innerHTML = data.members
+      .map((m) => {
+        const initials = m.name.trim().slice(0, 1);
+        const kwTags = (m.keywords || [])
+          .map(
+            (kw) => `
+              <span class="kw-tag">
+                #${escapeHtml(kw)}
+                <button type="button" class="kw-remove" data-remove-kw="${escapeHtml(
+                  kw
+                )}" data-member-id="${escapeHtml(m.id)}" aria-label="${escapeHtml(
+              kw
+            )} 삭제">&times;</button>
+              </span>
+            `
+          )
+          .join("");
+
+        return `
+          <article class="member-card">
+            <div class="member-top">
+              <div class="member-top-left">
+                <div class="avatar">${escapeHtml(initials)}</div>
+                <div>
+                  <div class="member-name">${escapeHtml(m.name)}</div>
+                  <div class="member-role">${escapeHtml(m.role)}</div>
+                  <div class="member-email">${escapeHtml(m.email)}</div>
+                </div>
+              </div>
+              <button type="button" class="btn-danger-text" data-delete-member="${escapeHtml(
+                m.id
+              )}">삭제</button>
+            </div>
+
+            <div>
+              <div class="routing-label">등록 키워드 (${(m.keywords || []).length})</div>
+              <div class="chip-wrap">${
+                kwTags || '<span class="empty-hint">등록된 키워드 없음</span>'
+              }</div>
+            </div>
+
+            <form class="kw-add-form" data-add-kw-form="${escapeHtml(m.id)}">
+              <input type="text" placeholder="새 키워드 입력 (쉼표로 여러 개 가능)" required />
+              <button type="submit" class="btn btn-secondary btn-sm">추가</button>
+            </form>
+
+            <div class="channel-toggles">
+              <button type="button" class="toggle-pill ${
+                m.emailEnabled ? "active" : ""
+              }" data-toggle-email="${escapeHtml(m.id)}">
+                ${m.emailEnabled ? "✓ 이메일 자동 알림 ON" : "○ 이메일 알림 OFF"}
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  // --- Render: Notifications ---
+  function renderNotifications() {
+    document.getElementById("notif-badge").textContent = data.notifications.length;
+    const list = document.getElementById("notif-log-list");
+    if (data.notifications.length === 0) {
+      list.innerHTML = '<div class="empty-box">아직 발송된 자동 알림이 없습니다.</div>';
+      return;
+    }
+
+    list.innerHTML = data.notifications
+      .map(
+        (n) => `
+          <div class="notif-item">
+            <div class="notif-item-top">
+              <strong>${escapeHtml(n.ticketId)}</strong>
+              <span>${escapeHtml(n.time)}</span>
+            </div>
+            <p class="notif-item-msg">
+              수신: <strong>${escapeHtml((n.recipients || []).join(", "))}</strong>
+            </p>
+            <div class="chip-wrap" style="margin-bottom:6px;">
+              ${(n.keywords || [])
+                .map(
+                  (k) =>
+                    `<span class="chip chip-matched" style="font-size:11px; padding:2px 7px;">#${escapeHtml(
+                      k
+                    )}</span>`
+                )
+                .join("")}
+            </div>
+            <div class="assignee-channels">
+              <span class="channel-tag">${escapeHtml(n.deliveryStatus || "기록됨")}</span>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  // --- Drawers ---
+  function closeDrawers() {
+    document.getElementById("notif-drawer").classList.remove("open");
+    document.getElementById("ticket-drawer").classList.remove("open");
+    document.getElementById("drawer-backdrop").classList.remove("open");
+    activeTicketId = null;
+  }
+
+  function openTicketDetail(ticketId) {
+    const ticket = data.tickets.find((t) => t.id === ticketId);
+    if (!ticket) return;
+    activeTicketId = ticketId;
+
+    document.getElementById("detail-badges").innerHTML = `
+      <span class="badge ${badgeClassForCategory(ticket.category)}">${escapeHtml(
+      ticket.category
+    )}</span>
+      <span class="badge ${badgeClassForStatus(ticket.status)}">${escapeHtml(
+      ticket.status
+    )}</span>
+      <span class="ticket-id">${escapeHtml(ticket.id)}</span>
+    `;
+    document.getElementById("detail-title").textContent = ticket.title;
+
+    const repliesHtml =
+      (ticket.replies || []).length > 0
+        ? renderThreadHtml(ticket)
+        : '<div class="empty-hint">아직 등록된 M&amp;B팀 답변이 없습니다.</div>';
+
+    const defaultResponder = (ticket.assignees && ticket.assignees[0]) || "";
+    const responderOptions = data.members
+      .map(
+        (m) =>
+          `<option value="${escapeHtml(m.id)}" ${
+            m.name === defaultResponder ? "selected" : ""
+          }>${escapeHtml(m.name)} (${escapeHtml(m.email)})</option>`
+      )
+      .join("");
+
+    const filesHtml =
+      (ticket.files || []).length > 0
+        ? `<div>
+            <div class="routing-label">첨부 파일</div>
+            <div class="chip-wrap">${ticket.files
+              .map((f) => `<span class="chip">📎 ${escapeHtml(f)}</span>`)
+              .join("")}</div>
+          </div>`
+        : "";
+
+    document.getElementById("ticket-detail-body").innerHTML = `
+      <div class="detail-grid">
+        <div><span class="detail-label">요청 부서 / 제작처</span><strong>${escapeHtml(
+          ticket.dept
+        )}</strong></div>
+        <div><span class="detail-label">요청자 · 이메일</span><strong>${escapeHtml(
+          ticket.requester
+        )}</strong> (${escapeHtml(ticket.contact)})</div>
+        <div><span class="detail-label">관련 도번</span><strong>${escapeHtml(
+          ticket.code || "-"
+        )}</strong></div>
+        <div><span class="detail-label">접수일시</span><strong>${escapeHtml(
+          ticket.createdAt
+        )}</strong></div>
+      </div>
+
+      <div>
+        <div class="routing-label">자동 매칭 키워드 &amp; 배정 담당자</div>
+        <div class="chip-wrap" style="margin-bottom:8px;">
+          ${
+            (ticket.matchedKeywords || []).length
+              ? ticket.matchedKeywords
+                  .map((k) => `<span class="chip chip-matched">#${escapeHtml(k)}</span>`)
+                  .join("")
+              : '<span class="empty-hint">매칭 키워드 없음</span>'
+          }
+        </div>
+        <div style="font-size:13px;">
+          담당자: <strong>${escapeHtml(
+            (ticket.assignees || []).join(", ") || "M&B 공통 접수함"
+          )}</strong>
+        </div>
+      </div>
+
+      <div>
+        <div class="routing-label">문의 상세 내용</div>
+        <div class="detail-content-box">${escapeHtml(ticket.content)}</div>
+      </div>
+
+      ${filesHtml}
+
+      <div>
+        <div class="routing-label">진행 상태 변경 (Mold 팀)</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
+            ${["접수대기", "처리중", "완료"]
+              .map(
+                (st) => `
+                <button type="button" class="btn btn-sm ${
+                  ticket.status === st ? "btn-primary" : "btn-secondary"
+                }" data-set-status="${st}">${st}</button>
+              `
+              )
+              .join("")}
+          </div>
+          <button type="button" class="btn-danger-text" data-delete-ticket="${escapeHtml(
+            ticket.id
+          )}">이 문의 삭제</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="routing-label">M&amp;B팀 대응 내역 (${(ticket.replies || []).length})</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          ${repliesHtml}
+        </div>
+        <form id="reply-form" class="form-stack">
+          <div class="field">
+            <label for="reply-author">답변 담당자 (추후 추가 문의 시 이 담당자에게 알림 발송)</label>
+            <select id="reply-author">
+              ${responderOptions || '<option value="">Mold &amp; Bladder팀 담당자</option>'}
+            </select>
+          </div>
+          <textarea id="reply-text" rows="3" placeholder="담당자 답변 또는 조치 내용을 입력하세요..." required></textarea>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">답변 등록</button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    document.getElementById("notif-drawer").classList.remove("open");
+    document.getElementById("ticket-drawer").classList.add("open");
+    document.getElementById("drawer-backdrop").classList.add("open");
+  }
+
+  // --- Copy Share URL ---
+  function initPortalUrl() {
+    const urlInput = document.getElementById("portal-url-input");
+    urlInput.value = window.location.href.split("#")[0];
+  }
+
+  function copyPortalUrl() {
+    const urlInput = document.getElementById("portal-url-input");
+    const url = urlInput.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(() => {});
+    } else {
+      urlInput.select();
+      document.execCommand("copy");
+    }
+    showToast("현재 포털 주소가 복사되었습니다.");
+  }
+
+  // --- Bind Events ---
+  function bindEvents() {
+    // Login Form Submit (소속 + PW)
+    document.getElementById("portal-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const org = document.getElementById("login-org").value;
+      const password = document.getElementById("login-password").value;
+      const errBox = document.getElementById("portal-login-error");
+
+      const account = ORG_ACCOUNTS.find((acc) => acc.org === org);
+      if (!account || account.password !== password) {
+        const hint = account ? `테스트 PW: ${account.password}` : "소속을 선택해 주세요.";
+        errBox.textContent = `비밀번호가 일치하지 않습니다. (${hint})`;
+        errBox.hidden = false;
+        return;
+      }
+
+      errBox.hidden = true;
+      document.getElementById("login-password").value = "";
+      applyRoleAndEnter(account);
+      showToast(`${account.org} (${ROLE_INFO[account.role].label})으로 로그인되었습니다.`);
+    });
+
+    // Quick Demo Login Buttons
+    document.querySelectorAll("[data-quick-login]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const org = btn.dataset.quickLogin;
+        const account = ORG_ACCOUNTS.find((a) => a.org === org);
+        if (!account) return;
+        applyRoleAndEnter(account);
+        showToast(`${account.org} (${ROLE_INFO[account.role].label})으로 로그인되었습니다.`);
+      });
+    });
+
+    // Logout / Switch Role
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      applyRoleAndEnter(null);
+      showToast("로그아웃되었습니다. 다른 권한으로 로그인할 수 있습니다.");
+    });
+
+    // Sidebar Navigation
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById("partner-go-submit-btn").addEventListener("click", () => switchView("submit"));
+    document.getElementById("qna-go-submit-btn").addEventListener("click", () => switchView("submit"));
+
+    document.getElementById("copy-url-btn").addEventListener("click", copyPortalUrl);
+    document.getElementById("share-modal-btn").addEventListener("click", copyPortalUrl);
+
+    const DRAWING_CODE_CATEGORIES = ["Mold", "Container", "Bead Ring", "도면문의"];
+    function updateCodeFieldVisibility() {
+      const cat = document.getElementById("inq-category").value;
+      const field = document.getElementById("inq-code-field");
+      const show = DRAWING_CODE_CATEGORIES.includes(cat);
+      field.hidden = !show;
+      if (!show) document.getElementById("inq-code").value = "";
+    }
+
+    // Live keyword preview
+    document.getElementById("inq-category").addEventListener("change", () => {
+      updateCodeFieldVisibility();
+      renderLiveRouting();
+    });
+    updateCodeFieldVisibility();
+    document.getElementById("inq-title").addEventListener("input", renderLiveRouting);
+    document.getElementById("inq-content").addEventListener("input", renderLiveRouting);
+
+    document.getElementById("quick-keyword-chips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quick-kw]");
+      if (!btn) return;
+      const kw = btn.dataset.quickKw;
+      const textarea = document.getElementById("inq-content");
+      textarea.value = textarea.value ? `${textarea.value} ${kw}` : `${kw} 관련 문의드립니다: `;
+      textarea.focus();
+      renderLiveRouting();
+    });
+
+    document.getElementById("inq-file").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      document.getElementById("file-list-label").textContent = files.length
+        ? files.map((f) => f.name).join(", ")
+        : "선택된 파일 없음";
+    });
+
+    document.getElementById("fill-sample-btn").addEventListener("click", () => {
+      document.getElementById("inq-category").value = "Bead Ring";
+      updateCodeFieldVisibility();
+      if (currentUser) prefillUserOnForm(currentUser);
+      document.getElementById("inq-code").value = "BR-2026-055";
+      document.getElementById("inq-title").value =
+        "BR-2026-055 Bead Ring 도면 치수 및 납기 일정 확인 요청";
+      document.getElementById("inq-content").value =
+        "도면 검토 중 Bead Ring 치수 공차 확인이 필요합니다.\n수정 시 최종 납기 일정 영향 여부 회신 부탁드립니다.";
+      renderLiveRouting();
+    });
+
+    // Submit Inquiry
+    document.getElementById("inquiry-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const category = document.getElementById("inq-category").value;
+      const title = document.getElementById("inq-title").value.trim();
+      const content = document.getElementById("inq-content").value.trim();
+      const contactEmail = document.getElementById("inq-contact").value.trim();
+      const { keywords, matched } = matchMembers(`${category} ${title} ${content}`);
+      const files = Array.from(document.getElementById("inq-file").files || []).map(
+        (f) => f.name
+      );
+
+      data.seq = (data.seq || data.tickets.length) + 1;
+      const ticketId = `MB-${new Date().getFullYear()}-${String(data.seq).padStart(3, "0")}`;
+      const assignees = matched.map((m) => m.member.name);
+
+      const newTicket = {
+        id: ticketId,
+        category,
+        dept: document.getElementById("inq-dept").value,
+        code: document.getElementById("inq-code").value.trim(),
+        requester: document.getElementById("inq-requester").value.trim(),
+        contact: contactEmail,
+        title,
+        content,
+        files,
+        matchedKeywords: keywords,
+        assignees,
+        status: "접수대기",
+        createdAt: formatNow(),
+        replies: [],
+      };
+
+      data.tickets.unshift(newTicket);
+
+      const emailTargets = matched.filter((m) => m.member.emailEnabled);
+      data.notifications.unshift({
+        id: `n_${Date.now()}`,
+        ticketId,
+        recipients:
+          emailTargets.length > 0
+            ? emailTargets.map((m) => `${m.member.name} (${m.member.email})`)
+            : ["M&B 공통 접수함"],
+        keywords: keywords.length ? keywords : ["미매칭(공통)"],
+        deliveryStatus: "로컬 HTML 시뮬레이션",
+        time: newTicket.createdAt,
+      });
+
+      saveData();
+      renderAll();
+
+      const banner = document.getElementById("receipt-banner");
+      document.getElementById("receipt-code").textContent = ticketId;
+      const assigneeText = assignees.length
+        ? `배정 담당자: ${assignees.join(", ")}`
+        : "M&B 공통 접수함으로 전달되었습니다.";
+      document.getElementById("receipt-desc").textContent = assigneeText;
+      banner.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      e.target.reset();
+      if (currentUser) prefillUserOnForm(currentUser);
+      updateCodeFieldVisibility();
+      document.getElementById("file-list-label").textContent = "선택된 파일 없음";
+      renderLiveRouting();
+      showToast(`[${ticketId}] 문의가 접수되었습니다.`);
+    });
+
+    document.getElementById("receipt-lookup-btn").addEventListener("click", () => {
+      if (!currentUser) return;
+      if (currentUser.role === "partner") switchView("partner");
+      else if (currentUser.role === "internal") switchView("qna");
+      else switchView("board");
+    });
+
+    // Partner Q&A Search & Filters
+    ["partner-search", "partner-filter-cat", "partner-filter-status"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderPartnerView);
+      document.getElementById(id).addEventListener("change", renderPartnerView);
+    });
+
+    // Q&A Archive Filters
+    ["qna-search", "qna-category", "qna-status"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderQnaArchive);
+      document.getElementById(id).addEventListener("change", renderQnaArchive);
+    });
+
+    // Admin Board Filters
+    ["filter-search", "filter-category", "filter-status", "filter-assignee"].forEach(
+      (id) => {
+        document.getElementById(id).addEventListener("input", renderBoard);
+        document.getElementById(id).addEventListener("change", renderBoard);
+      }
+    );
+
+    function deleteTicketById(ticketId) {
+      const target = data.tickets.find((t) => t.id === ticketId);
+      if (!target) return;
+      if (!window.confirm(`[${target.id}] "${target.title}" 문의를 삭제하시겠습니까?\n삭제된 문의는 복구할 수 없습니다.`)) {
+        return;
+      }
+      data.tickets = data.tickets.filter((t) => t.id !== ticketId);
+      data.notifications = data.notifications.filter((n) => n.ticketId !== ticketId);
+      saveData();
+      if (activeTicketId === ticketId) closeDrawers();
+      renderAll();
+      showToast(`[${target.id}] 문의가 삭제되었습니다.`);
+    }
+
+    document.getElementById("ticket-table-body").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-ticket]");
+      if (delBtn) {
+        e.stopPropagation();
+        deleteTicketById(delBtn.dataset.deleteTicket);
+        return;
+      }
+      const row = e.target.closest("tr[data-ticket-id]");
+      if (row) openTicketDetail(row.dataset.ticketId);
+    });
+
+    // Ticket detail status, delete & reply (Mold team only)
+    document.getElementById("ticket-detail-body").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-ticket]");
+      if (delBtn) {
+        deleteTicketById(delBtn.dataset.deleteTicket);
+        return;
+      }
+      const statusBtn = e.target.closest("[data-set-status]");
+      if (!statusBtn || !activeTicketId) return;
+      const ticket = data.tickets.find((t) => t.id === activeTicketId);
+      if (!ticket) return;
+      ticket.status = statusBtn.dataset.setStatus;
+      saveData();
+      renderAll();
+      openTicketDetail(activeTicketId);
+      showToast(`[${ticket.id}] 상태가 '${ticket.status}'(으)로 변경되었습니다.`);
+    });
+
+    document.getElementById("ticket-detail-body").addEventListener("submit", (e) => {
+      if (e.target.id !== "reply-form" || !activeTicketId) return;
+      e.preventDefault();
+      const text = document.getElementById("reply-text").value.trim();
+      if (!text) return;
+      const ticket = data.tickets.find((t) => t.id === activeTicketId);
+      if (!ticket) return;
+
+      const authorSelect = document.getElementById("reply-author");
+      const member = authorSelect ? data.members.find((m) => m.id === authorSelect.value) : null;
+      ticket.replies.push({
+        type: "mb_reply",
+        author: member ? `${member.name} (M&B팀)` : "Mold & Bladder팀 담당자",
+        authorId: member ? member.id : null,
+        authorEmail: member ? member.email : null,
+        time: formatNow(),
+        text,
+      });
+      if (member) {
+        ticket.assignees = [member.name];
+      }
+      ticket.status = "완료";
+      saveData();
+      renderAll();
+      openTicketDetail(activeTicketId);
+      showToast(
+        member
+          ? `답변이 등록되었습니다. (담당자: ${member.name} / 상태: 완료)`
+          : "답변이 등록되어 처리 상태가 '완료'로 변경되었습니다."
+      );
+    });
+
+    // Follow-up Question Submit (Partner Q&A + Internal Q&A)
+    function handleFollowupSubmit(e) {
+      const form = e.target.closest("[data-followup-form]");
+      if (!form) return;
+      e.preventDefault();
+      const ticketId = form.dataset.followupForm;
+      const textarea = form.querySelector("textarea");
+      const text = textarea.value.trim();
+      if (!text) return;
+
+      const ticket = data.tickets.find((x) => x.id === ticketId);
+      if (!ticket) return;
+
+      const targets = getResponderTargets(ticket);
+      const now = formatNow();
+      ticket.replies.push({
+        type: "followup",
+        author: currentUser ? `${translateOrg(currentUser.org)} (${ticket.requester})` : ticket.requester,
+        time: now,
+        text,
+      });
+
+      // Re-open completed ticket so M&B team notices the follow-up
+      if (ticket.status === "완료") ticket.status = "처리중";
+
+      data.notifications.unshift({
+        id: `n_${Date.now()}`,
+        ticketId: ticket.id,
+        recipients: targets,
+        keywords: ["추가 문의"],
+        deliveryStatus: "답변 담당자 재알림 (로컬 시뮬레이션)",
+        time: now,
+      });
+
+      saveData();
+      renderAll();
+      showToast(`[${ticket.id}] 추가 문의가 등록되었습니다. 답변 담당자(${targets.join(", ")})에게 알림이 발송됩니다.`);
+    }
+
+    document.getElementById("partner-answer-list").addEventListener("submit", handleFollowupSubmit);
+    document.getElementById("qna-list").addEventListener("submit", handleFollowupSubmit);
+
+    // Admin Members & Keywords
+    document.getElementById("member-cards-grid").addEventListener("click", (e) => {
+      const rmBtn = e.target.closest("[data-remove-kw]");
+      if (rmBtn) {
+        const member = data.members.find((m) => m.id === rmBtn.dataset.memberId);
+        if (!member) return;
+        member.keywords = member.keywords.filter((k) => k !== rmBtn.dataset.removeKw);
+        saveData();
+        renderAll();
+        return;
+      }
+
+      const emailToggle = e.target.closest("[data-toggle-email]");
+      if (emailToggle) {
+        const member = data.members.find((m) => m.id === emailToggle.dataset.toggleEmail);
+        if (!member) return;
+        member.emailEnabled = !member.emailEnabled;
+        saveData();
+        renderAll();
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-member]");
+      if (delBtn) {
+        const target = data.members.find((m) => m.id === delBtn.dataset.deleteMember);
+        const label = target ? `${target.name} (${target.email})` : "이 담당자";
+        if (!window.confirm(`${label} 담당자를 삭제하시겠습니까?`)) return;
+        data.members = data.members.filter((m) => m.id !== delBtn.dataset.deleteMember);
+        saveData();
+        renderAll();
+        showToast(`${target ? target.name : "담당자"}가 삭제되었습니다.`);
+      }
+    });
+
+    document.getElementById("member-cards-grid").addEventListener("submit", (e) => {
+      const form = e.target.closest("[data-add-kw-form]");
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector("input");
+      const raw = input.value.trim();
+      if (!raw) return;
+      const member = data.members.find((m) => m.id === form.dataset.addKwForm);
+      if (!member) return;
+
+      const added = raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      member.keywords = Array.from(new Set([...(member.keywords || []), ...added]));
+      saveData();
+      renderAll();
+      showToast(`${member.name}의 키워드가 업데이트되었습니다.`);
+    });
+
+    // Add Member Modal
+    const memberModal = document.getElementById("member-modal");
+    const closeMemberModal = () => memberModal.classList.remove("open");
+
+    document
+      .getElementById("open-add-member-btn")
+      .addEventListener("click", () => memberModal.classList.add("open"));
+    document.getElementById("close-member-modal").addEventListener("click", closeMemberModal);
+    document.getElementById("cancel-member-modal").addEventListener("click", closeMemberModal);
+
+    document.getElementById("add-member-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("mem-name").value.trim();
+      const role = document.getElementById("mem-role").value.trim();
+      const email = document.getElementById("mem-email").value.trim();
+      const keywords = document
+        .getElementById("mem-keywords")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      data.members.push({
+        id: `m_${Date.now()}`,
+        name,
+        role,
+        email,
+        keywords,
+        emailEnabled: true,
+      });
+      saveData();
+      renderAll();
+      e.target.reset();
+      closeMemberModal();
+      showToast(`${name} 담당자가 등록되었습니다.`);
+    });
+
+    // Language Switchers (Login screen + Topbar synced)
+    document.querySelectorAll("[data-lang-switch]").forEach((sel) => {
+      sel.addEventListener("change", (e) => applyLanguage(e.target.value));
+    });
+
+    // Drawers
+    document.getElementById("notif-toggle-btn").addEventListener("click", () => {
+      closeDrawers();
+      document.getElementById("notif-drawer").classList.add("open");
+      document.getElementById("drawer-backdrop").classList.add("open");
+    });
+    document.getElementById("close-notif-drawer").addEventListener("click", closeDrawers);
+    document.getElementById("close-ticket-drawer").addEventListener("click", closeDrawers);
+    document.getElementById("drawer-backdrop").addEventListener("click", closeDrawers);
+
+    // Inspection Filters, Modal & Delete
+    ["insp-search", "insp-filter-cat", "insp-filter-result"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderInspections);
+      document.getElementById(id).addEventListener("change", renderInspections);
+    });
+
+    const inspModal = document.getElementById("inspection-modal");
+    const closeInspModal = () => inspModal.classList.remove("open");
+    document.getElementById("open-add-insp-btn").addEventListener("click", () => {
+      document.getElementById("insp-date").value = new Date().toISOString().slice(0, 10);
+      inspModal.classList.add("open");
+    });
+    document.getElementById("close-insp-modal").addEventListener("click", closeInspModal);
+    document.getElementById("cancel-insp-modal").addEventListener("click", closeInspModal);
+
+    document.getElementById("add-insp-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      data.inspections.unshift({
+        id: `insp_${Date.now()}`,
+        code: document.getElementById("insp-code").value.trim(),
+        category: document.getElementById("insp-cat").value,
+        maker: document.getElementById("insp-maker").value,
+        type: document.getElementById("insp-type").value,
+        result: document.getElementById("insp-result").value,
+        date: document.getElementById("insp-date").value,
+        note: document.getElementById("insp-note").value.trim(),
+      });
+      saveData();
+      renderInspections();
+      e.target.reset();
+      closeInspModal();
+      showToast("검사 이력이 등록되었습니다.");
+    });
+
+    document.getElementById("insp-table-body").addEventListener("click", (e) => {
+      const delBtn = e.target.closest("[data-delete-insp]");
+      if (!delBtn) return;
+      if (!window.confirm("이 검사 이력을 삭제하시겠습니까?")) return;
+      data.inspections = data.inspections.filter((i) => i.id !== delBtn.dataset.deleteInsp);
+      saveData();
+      renderInspections();
+      showToast("검사 이력이 삭제되었습니다.");
+    });
+
+    // Standards Filters, Modal, PDF Preview & Delete
+    const PDF_DB_NAME = "mb_mold_help_pdf_db";
+    const PDF_STORE = "pdfs";
+    const pdfMemoryCache = new Map();
+
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+        const req = indexedDB.open(PDF_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(PDF_STORE)) {
+            db.createObjectStore(PDF_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfBlob(key, blob) {
+      pdfMemoryCache.set(key, blob);
+      try {
+        const db = await openPdfDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE, "readwrite");
+          tx.objectStore(PDF_STORE).put(blob, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch {
+        // Fallback to in-memory cache for current session
+      }
+    }
+
+    async function getPdfBlob(key) {
+      if (pdfMemoryCache.has(key)) return pdfMemoryCache.get(key);
+      try {
+        const db = await openPdfDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(PDF_STORE, "readonly");
+          const req = tx.objectStore(PDF_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function deletePdfBlob(key) {
+      pdfMemoryCache.delete(key);
+      try {
+        const db = await openPdfDb();
+        const tx = db.transaction(PDF_STORE, "readwrite");
+        tx.objectStore(PDF_STORE).delete(key);
+      } catch {
+        // Ignore
+      }
+    }
+
+    // Minimal valid 1-page PDF generator for sample standards without an uploaded PDF
+    function createSamplePdfBlob(std) {
+      const safeAscii = (s) =>
+        String(s || "")
+          .replace(/[^\x20-\x7E]/g, " ")
+          .replace(/[()\\]/g, " ")
+          .trim() || "M&B Standard Document";
+      const lines = [
+        "Hankook Tire & Technology - M&B Mold Help Desk",
+        `Document No: ${safeAscii(std.docNo)} (${safeAscii(std.rev)})`,
+        `Updated: ${safeAscii(std.updatedAt)}`,
+        "------------------------------------------------------------",
+        "Sample PDF Preview Mode.",
+        "Upload an actual PDF drawing or official notice via [+ Add Standard]",
+        "to view the real document directly inside this web viewer.",
+      ];
+      const streamLines = [
+        "BT",
+        "/F1 14 Tf",
+        "50 760 Td",
+        "20 TL",
+        ...lines.map((l, idx) => (idx === 0 ? `(${l}) Tj` : `T* /F1 11 Tf (${l}) Tj`)),
+        "ET",
+      ].join("\n");
+
+      const objects = [
+        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj",
+        `4 0 obj << /Length ${streamLines.length} >> stream\n${streamLines}\nendstream endobj`,
+        "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((obj) => {
+        offsets.push(pdf.length);
+        pdf += obj + "\n";
+      });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    let currentPreviewUrl = null;
+    const pdfModal = document.getElementById("pdf-preview-modal");
+
+    function closePdfModal() {
+      pdfModal.classList.remove("open");
+      document.getElementById("pdf-preview-frame").src = "about:blank";
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+    }
+
+    async function openPdfPreview(stdId) {
+      const std = (data.standards || []).find((s) => s.id === stdId);
+      if (!std) return;
+
+      let blob = std.pdfKey ? await getPdfBlob(std.pdfKey) : null;
+      let filename = std.pdfName || `${std.docNo}_${std.rev}.pdf`;
+      if (!blob) {
+        blob = createSamplePdfBlob(std);
+      }
+
+      if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+      currentPreviewUrl = URL.createObjectURL(blob);
+
+      document.getElementById("pdf-preview-title").textContent = `${std.docNo} (${std.rev}) — ${std.title}`;
+      document.getElementById("pdf-preview-sub").textContent = std.pdfName
+        ? `첨부 파일: ${std.pdfName}`
+        : "샘플 PDF 미리보기 (실제 PDF 첨부 시 원본 도면/공문이 표시됩니다)";
+      document.getElementById("pdf-preview-frame").src = currentPreviewUrl;
+      document.getElementById("pdf-open-tab").href = currentPreviewUrl;
+      const dl = document.getElementById("pdf-download-link");
+      dl.href = currentPreviewUrl;
+      dl.download = filename;
+
+      pdfModal.classList.add("open");
+    }
+
+    document.getElementById("close-pdf-modal").addEventListener("click", closePdfModal);
+    pdfModal.addEventListener("click", (e) => {
+      if (e.target === pdfModal) closePdfModal();
+    });
+
+    ["std-search", "std-filter-cat"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderStandards);
+      document.getElementById(id).addEventListener("change", renderStandards);
+    });
+
+    document.getElementById("std-pdf-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      document.getElementById("std-pdf-label").textContent = file
+        ? `${file.name} (${(file.size / 1024).toFixed(0)} KB)`
+        : "선택된 PDF 없음";
+    });
+
+    const stdModal = document.getElementById("standard-modal");
+    const closeStdModal = () => stdModal.classList.remove("open");
+    document.getElementById("open-add-std-btn").addEventListener("click", () => {
+      document.getElementById("std-pdf-label").textContent = "선택된 PDF 없음";
+      stdModal.classList.add("open");
+    });
+    document.getElementById("close-std-modal").addEventListener("click", closeStdModal);
+    document.getElementById("cancel-std-modal").addEventListener("click", closeStdModal);
+
+    document.getElementById("add-std-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = `std_${Date.now()}`;
+      const pdfInput = document.getElementById("std-pdf-file");
+      const pdfFile = pdfInput.files && pdfInput.files[0];
+      let pdfKey = null;
+      let pdfName = null;
+
+      if (pdfFile) {
+        pdfKey = `pdf_${id}`;
+        pdfName = pdfFile.name;
+        await savePdfBlob(pdfKey, pdfFile);
+      }
+
+      data.standards.unshift({
+        id,
+        docNo: document.getElementById("std-docno").value.trim(),
+        rev: document.getElementById("std-rev").value.trim(),
+        category: document.getElementById("std-cat").value,
+        owner: document.getElementById("std-owner").value.trim(),
+        title: document.getElementById("std-title").value.trim(),
+        summary: document.getElementById("std-summary").value.trim(),
+        pdfKey,
+        pdfName,
+        updatedAt: new Date().toISOString().slice(0, 10),
+      });
+      saveData();
+      renderStandards();
+      e.target.reset();
+      document.getElementById("std-pdf-label").textContent = "선택된 PDF 없음";
+      closeStdModal();
+      showToast(pdfName ? `표준 문서와 PDF(${pdfName})가 등록되었습니다.` : "표준 문서가 등록되었습니다.");
+    });
+
+    document.getElementById("std-cards-grid").addEventListener("click", (e) => {
+      const previewBtn = e.target.closest("[data-preview-std]");
+      if (previewBtn) {
+        openPdfPreview(previewBtn.dataset.previewStd);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-std]");
+      if (!delBtn) return;
+      if (!window.confirm("이 표준 문서를 삭제하시겠습니까?")) return;
+      const target = data.standards.find((s) => s.id === delBtn.dataset.deleteStd);
+      if (target && target.pdfKey) deletePdfBlob(target.pdfKey);
+      data.standards = data.standards.filter((s) => s.id !== delBtn.dataset.deleteStd);
+      saveData();
+      renderStandards();
+      showToast("표준 문서가 삭제되었습니다.");
+    });
+  }
+
+  function renderInspections() {
+    const list = data.inspections || [];
+    document.getElementById("insp-kpi-total").textContent = list.length;
+    document.getElementById("insp-kpi-wait").textContent = list.filter((i) => i.result === "대기").length;
+    document.getElementById("insp-kpi-pass").textContent = list.filter((i) => i.result === "합격").length;
+    document.getElementById("insp-kpi-fail").textContent = list.filter((i) => i.result === "부적합").length;
+
+    const search = document.getElementById("insp-search").value.trim().toLowerCase();
+    const cat = document.getElementById("insp-filter-cat").value;
+    const res = document.getElementById("insp-filter-result").value;
+
+    const filtered = list.filter((i) => {
+      if (cat !== "ALL" && i.category !== cat) return false;
+      if (res !== "ALL" && i.result !== res) return false;
+      if (search) {
+        const hay = [i.code, i.category, i.maker, i.type, i.note].join(" ").toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById("insp-table-body");
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">등록된 검사 이력이 없습니다.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((i) => {
+        const resBadge =
+          i.result === "합격"
+            ? "badge-emerald"
+            : i.result === "부적합"
+            ? "badge-rose"
+            : "badge-blue";
+        const resLabel =
+          i.result === "합격"
+            ? t("inspResPass")
+            : i.result === "부적합"
+            ? t("inspResFail")
+            : t("inspResWait");
+
+        return `
+          <tr>
+            <td><span class="ticket-id">${escapeHtml(i.code)}</span></td>
+            <td><span class="badge ${badgeClassForCategory(i.category)}">${escapeHtml(i.category)}</span></td>
+            <td>${escapeHtml(translateOrg(i.maker))}</td>
+            <td>${escapeHtml(i.type)}</td>
+            <td>${escapeHtml(i.note)}</td>
+            <td><span class="badge ${resBadge}">${escapeHtml(resLabel)}</span></td>
+            <td class="ticket-sub">${escapeHtml(i.date)}</td>
+            <td>
+              <button type="button" class="btn-danger-text" data-delete-insp="${escapeHtml(i.id)}">${escapeHtml(t("deleteBtn"))}</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function renderStandards() {
+    const list = data.standards || [];
+    const search = document.getElementById("std-search").value.trim().toLowerCase();
+    const cat = document.getElementById("std-filter-cat").value;
+
+    const filtered = list.filter((s) => {
+      if (cat !== "ALL" && s.category !== cat) return false;
+      if (search) {
+        const hay = [s.docNo, s.rev, s.category, s.title, s.summary, s.owner].join(" ").toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById("std-cards-grid");
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-muted);">검색 조건에 맞는 표준 문서가 없습니다.</div>';
+      return;
+    }
+
+    const canManageStd = currentUser && currentUser.role === "mold_team";
+
+    grid.innerHTML = filtered
+      .map(
+        (s) => `
+          <article class="member-card">
+            <div class="member-top">
+              <div>
+                <div class="drawer-meta-row" style="margin-bottom:6px;">
+                  <span class="ticket-id">${escapeHtml(s.docNo)}</span>
+                  <span class="badge badge-blue">${escapeHtml(s.rev)}</span>
+                  <span class="badge badge-slate">${escapeHtml(s.category)}</span>
+                </div>
+                <div class="member-name">${escapeHtml(s.title)}</div>
+              </div>
+              ${
+                canManageStd
+                  ? `<button type="button" class="btn-danger-text" data-delete-std="${escapeHtml(
+                      s.id
+                    )}">${escapeHtml(t("deleteBtn"))}</button>`
+                  : ""
+              }
+            </div>
+            <div class="detail-content-box" style="font-size:13px; color:var(--text-secondary);">${escapeHtml(s.summary)}</div>
+            <div class="std-pdf-row">
+              <span class="std-pdf-name" title="${escapeHtml(s.pdfName || `${s.docNo}_${s.rev}.pdf`)}">
+                📄 ${escapeHtml(s.pdfName || `${s.docNo}_${s.rev}.pdf (샘플)`)}
+              </span>
+              <button type="button" class="btn btn-ghost btn-sm" data-preview-std="${escapeHtml(s.id)}">
+                ${currentLang === "en" ? "Preview PDF" : "PDF 미리보기"}
+              </button>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); padding-top:8px; border-top:1px solid var(--border-subtle);">
+              <span>담당: ${escapeHtml(s.owner)}</span>
+              <span>개정일: ${escapeHtml(s.updatedAt)}</span>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+  }
+
+  function renderAll() {
+    renderQuickKeywords();
+    renderLiveRouting();
+    renderPartnerView();
+    renderQnaArchive();
+    renderBoard();
+    renderMembers();
+    renderNotifications();
+    renderInspections();
+    renderStandards();
+  }
+
+  // Initialize
+  initPortalUrl();
+  bindEvents();
+  applyLanguage(currentLang);
+  applyRoleAndEnter(currentUser);
+})();
+
+  </script>
 </body>
 </html>
